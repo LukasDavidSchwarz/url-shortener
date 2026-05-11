@@ -1,8 +1,9 @@
 using Domain;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence;
 
-public class ClickRepository(AppDbContext dbContext) : IClickWriteRepository
+public class ClickRepository(AppDbContext dbContext) : IClickWriteRepository, IClickReadRepository
 {
     public async Task CreateAsync(Click click, CancellationToken ct = default)
     {
@@ -16,5 +17,14 @@ public class ClickRepository(AppDbContext dbContext) : IClickWriteRepository
         var entity = new ClickEntity(Guid.NewGuid(), linkEntity, click.Referrer, click.UserAgent, click.CreatedAt);
         await dbContext.Clicks.AddAsync(entity, ct);
         await dbContext.SaveChangesAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<Click>> GetClicksForSlugAsync(string slug, CancellationToken ct = default)
+    {
+        var entities = await dbContext.Clicks
+            .Include(c => c.Link)
+            .Where(c => c.Link.Slug == slug)
+            .ToListAsync(ct);
+        return entities.Select(c => c.ToModel()).ToList();
     }
 }

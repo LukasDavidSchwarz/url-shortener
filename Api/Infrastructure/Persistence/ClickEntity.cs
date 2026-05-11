@@ -23,7 +23,13 @@ internal class ClickEntity
 
     public Click ToModel()
     {
-        throw new NotImplementedException();
+        return new Click
+        {
+            Link = Link.ToModel(),
+            Referrer = Referrer,
+            UserAgent = UserAgent,
+            CreatedAt = CreatedAt
+        };
     }
 
     public static ClickEntity From(Click click)

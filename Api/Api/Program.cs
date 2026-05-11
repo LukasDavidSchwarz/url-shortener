@@ -14,8 +14,10 @@ builder.Services.AddFastEndpoints();
 builder.Services.AddScoped<ILinkWriteRepository, LinkRepository>();
 builder.Services.AddScoped<ILinkReadRepository, LinkRepository>();
 builder.Services.AddScoped<IClickWriteRepository, ClickRepository>();
+builder.Services.AddScoped<IClickReadRepository, ClickRepository>();
 builder.Services.AddScoped<LinkFactory>();
 builder.Services.AddScoped<LinkRedirector>();
+builder.Services.AddScoped<LinkStatFactory>();
 
 var app = builder.Build();
 
