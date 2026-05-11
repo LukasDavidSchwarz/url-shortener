@@ -16,7 +16,6 @@ namespace Infrastructure.Persistence.Migrations
                 columns: table => new
                 {
                     Slug = table.Column<string>(type: "TEXT", nullable: false),
-                    ShortUrl = table.Column<string>(type: "TEXT", nullable: false),
                     Url = table.Column<string>(type: "TEXT", nullable: false),
                     ExpiresAt = table.Column<DateTime>(type: "TEXT", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)

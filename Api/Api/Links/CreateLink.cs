@@ -24,14 +24,10 @@ public class CreateLinkEndpoint : Endpoint<CreateLinkRequest, CreateLinkResponse
 
     public override async Task<CreateLinkResponse> ExecuteAsync(CreateLinkRequest req, CancellationToken ct)
     {
-        var baseUrl = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}";
-        var shortUrl = $"{baseUrl}/{req.slug}";
         var createdAt = DateTime.UtcNow;
-
         var link = new Link
         {
             Slug = req.slug,
-            ShortUrl = shortUrl,
             Url = req.url,
             ExpiresAt = req.expires_at,
             CreatedAt = createdAt
@@ -39,9 +35,11 @@ public class CreateLinkEndpoint : Endpoint<CreateLinkRequest, CreateLinkResponse
 
         await _linkRepository.CreateAsync(link, ct);
 
+        var baseUrl = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}";
+        var shortUrl = $"{baseUrl}/{req.slug}";
         var response = new CreateLinkResponse(
             slug: link.Slug,
-            short_url: link.ShortUrl,
+            short_url: shortUrl,
             url: link.Url,
             expires_at: link.ExpiresAt,
             created_at: link.CreatedAt
