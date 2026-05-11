@@ -30,8 +30,42 @@ I favor integration tests over unit tests, because:
 - Unit tests help with a complex domain, but this domain didn't have a lot of business rules
 
 ## Edge Cases
-- `expires_at` could be in the past when creating a link
-- Two requests with the same slug being sent to `POST /api/links`
+
+#### Non-existent slug
+Calling `GET /{slug}`, `GET /api/links/{slug}`, `GET /api/links/{slug}/stats`, or `DELETE /api/links/{slug}` with an unknown slug returns 404. Covered by integration tests.
+
+#### Expired link
+Calling `GET /{slug}` on a link whose `expires_at` is in the past returns 410 Gone. Covered by integration tests.
+
+#### Deactivated link
+Calling `GET /{slug}` on a deactivated link returns 410 Gone. The same status code is used for both expired and deactivated links, because from the caller's perspective both are permanently gone. Handled in `LinkRedirector` but not covered by a dedicated redirect integration test (only the delete flow is tested).
+
+#### `expires_at` in the past when creating a link
+Rejected with 422 Unprocessable Entity during request validation. Covered by integration tests.
+
+#### Duplicate slug on `POST /api/links`
+Returns 409 Conflict. This includes the case where the existing link with the same slug is already deactivated – the slug is still considered taken. Enforced by a unique database constraint and caught in `LinkFactory`. Covered by integration tests.
+
+#### Two concurrent requests with the same slug
+The unique database constraint ensures only one succeeds; the other receives 409 Conflict. No explicit concurrency test exists, but the constraint makes this safe.
+
+#### Reserved word in slug
+A slug containing any word from the configurable `ReservedSlugSubstrings` list (e.g. `api`, `admin`) is rejected with 422 Unprocessable Entity during request validation. Covered by integration tests.
+
+#### Syntactically invalid URL
+Non-HTTP/HTTPS or malformed URLs (e.g. `ftp://…`, `not-a-url`, empty string) are rejected with 422 Unprocessable Entity. Covered by integration tests.
+
+#### Slug collision during auto-generation
+`LinkFactory` retries up to 10 times, increasing slug length by 1 on each retry. Collisions are logged as warnings. After 10 failed attempts an exception is thrown (not expected in practice).
+
+#### Stats for a link with no clicks
+`GET /api/links/{slug}/stats` returns 200 with empty arrays rather than 404. Covered by integration tests.
+
+#### Deleting an already-deactivated link
+Returns 410 Gone instead of 204 No Content. Covered by integration tests.
+
+#### High click volume / race conditions
+Click tracking is fire-and-forget (non-blocking) to avoid slowing down the redirect. SQLite serialises writes, which prevents data corruption but becomes a bottleneck at high concurrency. At scale this would require a buffered write strategy (e.g. a queue or batch insert).
 
 
 ## Assumptions
