@@ -6,4 +6,5 @@
     <File Path="../README" />
     <File Path="../exercise_instructions.md" />
   </Folder>
+  <Project Path="Domain/Domain.csproj" />
 </Solution>
