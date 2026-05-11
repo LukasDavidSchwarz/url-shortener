@@ -18,6 +18,7 @@ builder.Services.AddScoped<IClickReadRepository, ClickRepository>();
 builder.Services.AddScoped<LinkFactory>();
 builder.Services.AddScoped<LinkRedirector>();
 builder.Services.AddScoped<LinkStatFactory>();
+builder.Services.AddScoped<LinkDeactivator>();
 
 var app = builder.Build();
 
