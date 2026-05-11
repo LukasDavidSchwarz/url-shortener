@@ -30,7 +30,7 @@ public class CreateLinkRequestValidator : AbstractValidator<CreateLinkRequest>
                 .WithMessage("slug must only contain URL-safe characters (letters, digits, hyphens, underscores).");
 
             RuleFor(x => x.slug!.Length)
-                .GreaterThan(MIN_SLUG_LENGTH)
+                .GreaterThanOrEqualTo(MIN_SLUG_LENGTH)
                 .WithMessage($"slug must contain at least {MIN_SLUG_LENGTH} characters.");
 
             RuleFor(x => x.slug)
