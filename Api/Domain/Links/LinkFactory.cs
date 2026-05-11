@@ -15,7 +15,7 @@ public class LinkFactory(ILinkWriteRepository writeRepository,
 
     public async Task<Result<Link>> CreateNewLinkAsync(string url,
         string? slug,
-        DateTime expiresAt,
+        DateTime? expiresAt,
         CancellationToken ct = default)
     {
         string resolvedSlug = string.IsNullOrEmpty(slug)

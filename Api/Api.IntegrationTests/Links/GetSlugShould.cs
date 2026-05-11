@@ -18,7 +18,7 @@ public class GetSlugShould : DefaultIntegrationFixture
     }
 
     [Test]
-    public async Task Redirect_WhenSlugIsActive_AndNotExpired()
+    public async Task Redirect_WhenLinkIsActive_AndNotExpired()
     {
         // Arrange
         await DatabaseTestUtility.ClearAllTablesAsync();
@@ -28,6 +28,30 @@ public class GetSlugShould : DefaultIntegrationFixture
             slug: "aktion-2025",
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
             expiresAt: DateTime.UtcNow + TimeSpan.FromDays(1),
+            createdAt: DateTime.UtcNow - TimeSpan.FromDays(1)
+        );
+        context.Links.Add(existingLinkEntity);
+        await context.SaveChangesAsync();
+
+        // Act
+        var httpResponse = await Client.GetAsync($"/{existingLinkEntity.Slug}");
+
+        // Assert
+        httpResponse.StatusCode.Should().Be(HttpStatusCode.Redirect);
+        httpResponse.Headers.Location.Should().Be(existingLinkEntity.Url);
+    }
+
+    [Test]
+    public async Task Redirect_WhenLinkIsActive_AndHasNoExpiration()
+    {
+        // Arrange
+        await DatabaseTestUtility.ClearAllTablesAsync();
+        await using var context = DatabaseTestUtility.CreateContext();
+        
+        var existingLinkEntity = new LinkEntity(
+            slug: "aktion-2025",
+            url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
+            expiresAt: null,
             createdAt: DateTime.UtcNow - TimeSpan.FromDays(1)
         );
         context.Links.Add(existingLinkEntity);
@@ -99,7 +123,7 @@ public class GetSlugShould : DefaultIntegrationFixture
     }
     
     [Test]
-    public async Task Return410_WhenSlugIsExpired()
+    public async Task Return410_WhenLinkIsExpired()
     {
         // Arrange
         await DatabaseTestUtility.ClearAllTablesAsync();

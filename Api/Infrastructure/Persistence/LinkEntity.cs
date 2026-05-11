@@ -6,7 +6,7 @@ internal class LinkEntity
 {
     public string Slug { get; private set; } = null!;
     public string Url { get; private set; } = null!;
-    public DateTime ExpiresAt { get; private set; }
+    public DateTime? ExpiresAt { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public bool IsDeactivated { get; private set; }
     public ICollection<ClickEntity> Clicks { get; private set; } = [];
@@ -15,7 +15,7 @@ internal class LinkEntity
 
     internal LinkEntity(string slug,
         string url,
-        DateTime expiresAt,
+        DateTime? expiresAt,
         DateTime createdAt,
         bool isDeactivated = false)
     {

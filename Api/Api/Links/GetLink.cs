@@ -4,7 +4,7 @@ using Domain.Links;
 
 namespace Api.Links;
 
-public record GetLinkResponse(string slug, string short_url, string url, DateTime expires_at, DateTime created_at);
+public record GetLinkResponse(string slug, string short_url, string url, DateTime? expires_at, DateTime created_at);
 
 public static class GetLinkEndpoint
 {

@@ -5,9 +5,9 @@ using FluentValidation;
 
 namespace Api.Links;
 
-public record CreateLinkRequest(string url, string? slug, DateTime expires_at);
+public record CreateLinkRequest(string url, string? slug, DateTime? expires_at);
 
-public record CreateLinkResponse(string slug, string short_url, string url, DateTime expires_at, DateTime created_at);
+public record CreateLinkResponse(string slug, string short_url, string url, DateTime? expires_at, DateTime created_at);
 
 public class CreateLinkRequestValidator : AbstractValidator<CreateLinkRequest>
 {
@@ -38,9 +38,12 @@ public class CreateLinkRequestValidator : AbstractValidator<CreateLinkRequest>
                 .WithMessage("slug contains a reserved word.");
         });
 
-        RuleFor(x => x.expires_at)
-            .GreaterThan(DateTime.UtcNow)
-            .WithMessage("must be in the future.");
+        When(x => x.expires_at is not null, () =>
+        {
+            RuleFor(x => x.expires_at)
+                .GreaterThan(DateTime.UtcNow)
+                .WithMessage("must be in the future.");
+        });
     }
 }
 
