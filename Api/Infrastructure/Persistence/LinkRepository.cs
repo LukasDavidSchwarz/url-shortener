@@ -32,7 +32,7 @@ public class LinkRepository : ILinkWriteRepository, ILinkReadRepository
 
     public async Task<Link?> FindLinkAsync(string slug, CancellationToken ct)
     {
-        var linkEntity = await _dbContext.Links.FirstOrDefaultAsync(link => link.Slug == slug, cancellationToken: ct);
+        var linkEntity = await _dbContext.Links.FindAsync([slug], cancellationToken: ct);
         return linkEntity?.ToModel();
     }
 }
