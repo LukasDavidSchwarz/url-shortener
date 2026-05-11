@@ -118,14 +118,17 @@ public class PostShould : DefaultIntegrationFixture
         httpResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
     }
 
-    [Test]
-    public async Task Return422_WhenPassedInSlugContainsReservedWord()
+    [TestCase("admin-page")]
+    [TestCase("feel-alive")]
+    [TestCase("epicenter-of-health")]
+    [TestCase("best-api-tricks")]
+    public async Task Return422_WhenPassedInSlugContainsReservedWord(string slug)
     {
         // Arrange
         await DatabaseTestUtility.ClearAllTablesAsync();
         var request = new Request(
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
-            slug: "admin-page",
+            slug: slug,
             expires_at: DateTime.UtcNow.AddHours(1)
         );
 

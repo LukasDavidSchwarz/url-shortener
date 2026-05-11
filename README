@@ -5,7 +5,7 @@
 - Clone the repo
 - From the repository directory:
     - Run integration tests `dotnet test Api`
-    - Start the server `dotnet run -p Api/Api`
+    - Start the server `dotnet run --project Api/Api`
     - Send example requests by opening the `Api/Api/api.http` file in Rider or VisualStudio
 
 ## Architectural decisions
@@ -30,6 +30,9 @@ I favor integration tests over unit tests, because:
 - Unit tests help with a complex domain, but this domain didn't have a lot of business rules.
 - Unit tests often require boilerplate mocking.
 
+### Locate solution in redundant API folder
+- To allow for a Frontend or another Api to be added next to it, without the need to move the existing solution (making git history messy)
+
 ## Edge Cases
 
 #### Non-existent slug
@@ -51,7 +54,7 @@ Returns 409 Conflict. This includes the case where the existing link with the sa
 The unique database constraint ensures only one succeeds; the other receives 409 Conflict. No explicit concurrency test exists, but the constraint makes this safe.
 
 #### Reserved word in slug
-A slug containing any word from the configurable `ReservedSlugSubstrings` list (e.g. `api`, `admin`) is rejected with 422 Unprocessable Entity during request validation. Covered by integration tests.
+A slug containing any word from the configurable `ReservedSlugSubstrings` list (e.g. `api`, `admin`, `health`) is rejected with 422 Unprocessable Entity during request validation. Covered by integration tests.
 
 #### Syntactically invalid URL
 Non-HTTP/HTTPS or malformed URLs (e.g. `ftp://…`, `not-a-url`, empty string) are rejected with 422 Unprocessable Entity. Covered by integration tests.
@@ -66,7 +69,21 @@ Non-HTTP/HTTPS or malformed URLs (e.g. `ftp://…`, `not-a-url`, empty string) a
 Returns 410 Gone instead of 204 No Content. Covered by integration tests.
 
 #### High click volume / race conditions
-Click tracking is fire-and-forget (non-blocking) to avoid slowing down the redirect. SQLite serialises writes, which prevents data corruption but becomes a bottleneck at high concurrency. At scale this would require a buffered write strategy (e.g. a queue or batch insert).
+Click tracking is fire-and-forget (non-blocking) to avoid slowing down the redirect. SQLite serialises writes, which prevents data corruption but becomes a bottleneck at high concurrency. At scale this might have to be addressed.
 
+
+## Trade-offs & deliberately omitted aspects
+
+- **Fire-and-forget click tracking swallows exceptions silently.** The `TODO` comment in `LinkRedirector` acknowledges this. A production implementation should attach a continuation that logs any failure.
+- **Clean code over performance**. I wanted to demonstrate my understanding of how to write maintainable code, but in this small project a focus on less indirection in favor of more performance and higher cohesion might be better suited.
+- **Domain has no validation**. If I had more time I would add and move validation of slugs and expiration date into the domain. I would also explore adding a Slug ValueObject.
+- **`Result` only supports single error**. Sometimes there is a need to support multiple errors for async code instead of just one.
+- **No authentication.** All endpoints are public. The exercise explicitly excludes this.
+- **No rate limiting.** `POST /api/links` is unprotected against abuse. Adding ASP.NET Core rate limiting middleware would be straightforward but was out of scope.
+- **No OpenAPI beyond dev mode.** `MapOpenApi()` is only registered in the Development environment.
+- **SQLite as a single-writer database** limits write throughput.
 
 ## Assumptions
+
+- **Deactivated slugs remain reserved.** Creating a new link with a slug that belongs to an already-deactivated link still returns 409 Conflict. A deactivated link is permanently gone from the user's perspective, but recycling its slug could cause confusion (e.g. old bookmarks suddenly pointing somewhere new).
+- **`expires_at` must be in the future when provided.** A link with an expiry that is already in the past would be immediately unreachable, so this is treated as a validation error rather than a legal but immediately-expired link.
