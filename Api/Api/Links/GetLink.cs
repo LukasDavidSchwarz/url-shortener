@@ -4,7 +4,13 @@ using Domain.Links;
 
 namespace Api.Links;
 
-public record GetLinkResponse(string slug, string short_url, string url, DateTime? expires_at, DateTime created_at);
+public record GetLinkResponse(
+    string slug,
+    string short_url,
+    string url,
+    DateTime? expires_at,
+    DateTime created_at,
+    bool is_deactivated);
 
 public static class GetLinkEndpoint
 {
@@ -30,7 +36,8 @@ public static class GetLinkEndpoint
             short_url: shortUrl,
             url: link.Url,
             expires_at: link.ExpiresAt,
-            created_at: link.CreatedAt
+            created_at: link.CreatedAt,
+            is_deactivated: link.IsDeactivated
         ));
     }
 }

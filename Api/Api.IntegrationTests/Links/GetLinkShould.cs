@@ -9,7 +9,13 @@ namespace Api.IntegrationTests.Links;
 [TestFixture]
 public class GetLinkShould : DefaultIntegrationFixture
 {
-    private record Response(string slug, string short_url, string url, DateTime expires_at, DateTime created_at);
+    private record Response(
+        string slug,
+        string short_url,
+        string url,
+        DateTime? expires_at,
+        DateTime created_at,
+        bool is_deactivated);
 
     [Test]
     public async Task Return200_WithLinkMetadata_WhenSlugExists()
@@ -42,6 +48,35 @@ public class GetLinkShould : DefaultIntegrationFixture
         response.url.Should().Be(link.Url);
         response.expires_at.Should().BeCloseTo(expiresAt, TimeSpan.FromSeconds(1));
         response.created_at.Should().BeCloseTo(createdAt, TimeSpan.FromSeconds(1));
+        response.is_deactivated.Should().BeFalse();
+    }
+
+    [Test]
+    public async Task Return200_WithIsDeactivatedTrue_WhenLinkIsDeactivated()
+    {
+        // Arrange
+        await DatabaseTestUtility.ClearAllTablesAsync();
+        await using var context = DatabaseTestUtility.CreateContext();
+
+        var link = new LinkEntity(
+            slug: "deactivated-link",
+            url: "https://www.example.com/some/long/path",
+            expiresAt: null,
+            createdAt: DateTime.UtcNow - TimeSpan.FromDays(1),
+            isDeactivated: true
+        );
+        context.Links.Add(link);
+        await context.SaveChangesAsync();
+
+        // Act
+        var httpResponse = await Client.GetAsync($"/api/links/{link.Slug}");
+
+        // Assert
+        httpResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var response = await httpResponse.Content.ReadFromJsonAsync<Response>();
+        response.Should().NotBeNull();
+        response.is_deactivated.Should().BeTrue();
     }
 
     [Test]
