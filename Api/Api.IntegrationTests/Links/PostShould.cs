@@ -49,7 +49,7 @@ public class PostShould
         var response = await httpResponse.Content.ReadFromJsonAsync<Response>();
         response.Should().NotBeNull();
         response.slug.Should().Be(request.slug);
-        response.short_url.Should().Be(request.url);
+        response.short_url.Should().Be($"{_client.BaseAddress}{request.slug}");
         response.url.Should().Be(request.url);
         response.expires_at.Should().Be(request.expires_at);
         response.created_at.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(2));
