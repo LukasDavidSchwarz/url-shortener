@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Api.IntegrationTests.Shared;
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 
@@ -16,7 +17,7 @@ public class PostShould
     [SetUp]
     public void SetUp()
     {
-        _factory = new WebApplicationFactory<Program>();
+        _factory = new TestWebAppFactory();
         _client = _factory.CreateClient();
     }
 
@@ -31,6 +32,7 @@ public class PostShould
     public async Task Return201_WhenCreatingLinkWithExampleParameters()
     {
         // Arrange
+        await DatabaseTestUtility.ClearAllTablesAsync();
         var request = new
         {
             url = "https://www.example.com/sehr/langer/pfad?mit=parametern",
