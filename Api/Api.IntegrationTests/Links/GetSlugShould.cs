@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Api.IntegrationTests.Links;
 
 [TestFixture]
-public class RedirectShould : DefaultIntegrationFixture
+public class GetSlugShould : DefaultIntegrationFixture
 {
     public override void SetUp()
     {
