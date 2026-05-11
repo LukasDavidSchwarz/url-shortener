@@ -30,9 +30,17 @@ public class LinkRepository : ILinkWriteRepository, ILinkReadRepository
         return true;
     }
 
-    public async Task<Link?> FindLinkAsync(string slug, CancellationToken ct)
+    public async Task<Link?> FindLinkAsync(string slug, CancellationToken ct = default)
     {
         var linkEntity = await _dbContext.Links.FindAsync([slug], cancellationToken: ct);
         return linkEntity?.ToModel();
+    }
+
+    public async Task UpdateAsync(Link link, CancellationToken ct = default)
+    {
+        var entity = await _dbContext.Links.FindAsync([link.Slug], cancellationToken: ct)
+            ?? throw new InvalidOperationException($"Link with slug '{link.Slug}' not found.");
+        entity.ApplyFrom(link);
+        await _dbContext.SaveChangesAsync(ct);
     }
 }

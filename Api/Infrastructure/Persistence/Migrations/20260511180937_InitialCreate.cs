@@ -18,7 +18,8 @@ namespace Infrastructure.Persistence.Migrations
                     Slug = table.Column<string>(type: "TEXT", nullable: false),
                     Url = table.Column<string>(type: "TEXT", nullable: false),
                     ExpiresAt = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    IsDeactivated = table.Column<bool>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -26,7 +27,7 @@ namespace Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ClickEntity",
+                name: "Clicks",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "TEXT", nullable: false),
@@ -37,9 +38,9 @@ namespace Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ClickEntity", x => x.Id);
+                    table.PrimaryKey("PK_Clicks", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ClickEntity_Links_LinkSlug",
+                        name: "FK_Clicks_Links_LinkSlug",
                         column: x => x.LinkSlug,
                         principalTable: "Links",
                         principalColumn: "Slug",
@@ -47,8 +48,8 @@ namespace Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_ClickEntity_LinkSlug",
-                table: "ClickEntity",
+                name: "IX_Clicks_LinkSlug",
+                table: "Clicks",
                 column: "LinkSlug");
         }
 
@@ -56,7 +57,7 @@ namespace Infrastructure.Persistence.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "ClickEntity");
+                name: "Clicks");
 
             migrationBuilder.DropTable(
                 name: "Links");

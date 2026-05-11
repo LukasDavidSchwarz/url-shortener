@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260511142441_InitialCreate")]
+    [Migration("20260511180937_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -45,7 +45,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("LinkSlug");
 
-                    b.ToTable("ClickEntity");
+                    b.ToTable("Clicks");
                 });
 
             modelBuilder.Entity("Infrastructure.Persistence.LinkEntity", b =>
@@ -58,6 +58,9 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeactivated")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Url")
                         .IsRequired()

@@ -42,7 +42,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("LinkSlug");
 
-                    b.ToTable("ClickEntity");
+                    b.ToTable("Clicks");
                 });
 
             modelBuilder.Entity("Infrastructure.Persistence.LinkEntity", b =>
@@ -55,6 +55,9 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeactivated")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Url")
                         .IsRequired()
