@@ -1,6 +1,6 @@
 namespace Domain;
 
-public class Click
+public record Click
 {
     public required Link Link { get; init; }
     public required string Referrer { get; init; }

@@ -15,7 +15,8 @@ public class LinkFactory(ILinkWriteRepository writeRepository)
             Slug = slug,
             Url = url,
             ExpiresAt = expiresAt,
-            CreatedAt = createdAt
+            CreatedAt = createdAt,
+            IsDeactivated = false,
         };
 
         if (!await writeRepository.TryCreateAsync(link, ct))

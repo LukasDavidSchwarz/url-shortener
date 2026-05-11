@@ -9,10 +9,13 @@ public class LinkRedirector(ILinkReadRepository linkReadRepository,
         CancellationToken ct = default)
     {
         var link = await linkReadRepository.FindLinkAsync(slug, ct);
-        
         if (link == null)
         {
             return new NoMatchingLinkForSlugError();
+        }
+        if (link.IsDeactivated)
+        {
+            return new LinkIsDeactivatedError();
         }
 
         var utcNow = DateTime.UtcNow;
@@ -36,4 +39,5 @@ public class LinkRedirector(ILinkReadRepository linkReadRepository,
 }
 
 public record NoMatchingLinkForSlugError() : Error(404);
+public record LinkIsDeactivatedError() : Error(410);
 public record LinkExpiredError() : Error(410);
