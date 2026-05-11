@@ -27,7 +27,7 @@ public class RedirectShould
     }
 
     [Test]
-    public async Task Return301_WhenSlugExists_AndIsNotExpired()
+    public async Task Return301_WhenSlugIsActive_AndNotExpired()
     {
         // Arrange
         await DatabaseTestUtility.ClearAllTablesAsync();
@@ -47,5 +47,40 @@ public class RedirectShould
         // Assert
         httpResponse.StatusCode.Should().Be(HttpStatusCode.Redirect);
         httpResponse.Headers.Location.Should().Be(existingLinkEntity.Url);
+    }
+
+    [Test]
+    public async Task Return404_WhenSlugDoesNotExist()
+    {
+        // Arrange
+        await DatabaseTestUtility.ClearAllTablesAsync();
+
+        // Act
+        var httpResponse = await _client.GetAsync("/unknown-slug");
+
+        // Assert
+        httpResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+    
+    [Test]
+    public async Task Return410_WhenSlugIsExpired()
+    {
+        // Arrange
+        await DatabaseTestUtility.ClearAllTablesAsync();
+        var context = DatabaseTestUtility.CreateContext();
+        var existingLinkEntity = new LinkEntity(
+            slug: "expired-slug",
+            url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
+            expiresAt: DateTime.UtcNow - TimeSpan.FromMinutes(-1),
+            createdAt: DateTime.UtcNow - TimeSpan.FromDays(-2)
+        );
+        context.Links.Add(existingLinkEntity);
+        await context.SaveChangesAsync();
+
+        // Act
+        var httpResponse = await _client.GetAsync($"/{existingLinkEntity.Slug}");
+
+        // Assert
+        httpResponse.StatusCode.Should().Be(HttpStatusCode.Gone);
     }
 }
