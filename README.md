@@ -6,13 +6,13 @@
 - From the repository directory:
     - Run integration tests `dotnet test Api`
     - Start the server `dotnet run --project Api/Api`
-    - Send example requests by opening the `Api/Api/api.http` file in Rider or VisualStudio
+    - Send example requests by opening the `Api/Api/api.http` file in Rider or Visual Studio
 
 ## Architectural decisions
 
 ### Separate C# class libraries for Domain & Infrastructure
 - To prevent entangling of route handling, domain & database code.
-- I don't like that this reduces cohesion of code that belongs together but I think the stronger boundaries are worth it, if the project is expected to grow or evolve over time. In this case it may have been overkill for the small scope, but I wanted to demonstrate my approach anyway.
+- I don't like that this reduces cohesion of code that belongs together, but I think the stronger boundaries are worth it, if the project is expected to grow or evolve over time. In this case it may have been overkill for the small scope, but I wanted to demonstrate my approach anyway.
 
 ### SQLite database
 - To have persistence when updating/restarting the server.
@@ -20,13 +20,13 @@
 - I used SQLite over LiteDB because I have no experience with LiteDB and wanted to keep the database simple.
 
 ### Result Pattern
-I like to use the result pattern for non exceptional error states, because a method with return type `Result<T>` communicates possible error states more clearly to it's caller. Opposed to a throw statement in the method body that the caller would have to know about.
+I like to use the result pattern for non-exceptional error states, because a method with return type `Result<T>` communicates possible error states more clearly to its caller. Opposed to a throw statement in the method body that the caller would have to know about.
 
 ### Integration tests over unit tests
 I favor integration tests over unit tests, because:
 - Passing integration tests give me more confidence that things are working.
-- In this case they are not so slow, that they effect the Developer Experience.
-- I think they are a good fit for WebApi's where asserting specific responses for a request also makes sense to detect unintended breaking changes, which would negatively impact API consumers.
+- In this case they are not so slow that they affect the Developer Experience.
+- I think they are a good fit for Web APIs where asserting specific responses for a request also makes sense to detect unintended breaking changes, which would negatively impact API consumers.
 - Unit tests help with a complex domain, but this domain didn't have a lot of business rules.
 - Unit tests often require boilerplate mocking.
 
@@ -72,7 +72,7 @@ Non-HTTP/HTTPS or malformed URLs (e.g. `ftp://…`, `not-a-url`, empty string) a
 Returns 410 Gone instead of 204 No Content. Covered by integration tests.
 
 #### High click volume / race conditions
-Click tracking is fire-and-forget (non-blocking) to avoid slowing down the redirect. SQLite serialises writes, which prevents data corruption but becomes a bottleneck at high concurrency. At scale this might have to be addressed.
+Click tracking is fire-and-forget (non-blocking) to avoid slowing down the redirect. SQLite serializes writes, which prevents data corruption but becomes a bottleneck at high concurrency. At scale this might have to be addressed.
 
 
 ## Trade-offs & deliberately omitted aspects
@@ -88,7 +88,6 @@ Click tracking is fire-and-forget (non-blocking) to avoid slowing down the redir
 
 ## Assumptions
 
-### 302 (temporary) redirect instead of 301 (permanent)
-- `GET /{slug}` responds with 302 Found rather than 301 Moved Permanently. A 301 would be cached permanently by browsers, meaning any later change to the destination URL would be invisible to returning visitors. 302 forces a fresh lookup on every visit, which I assume to be the intended behavior.
+- **302 (temporary) redirect instead of 301 (permanent).** `GET /{slug}` responds with 302 Found rather than 301 Moved Permanently. A 301 would be cached permanently by browsers, meaning any later change to the destination URL would be invisible to returning visitors. 302 forces a fresh lookup on every visit, which I assume to be the intended behavior.
 - **Deactivated slugs remain reserved.** Creating a new link with a slug that belongs to an already-deactivated link still returns 409 Conflict. A deactivated link is permanently gone from the user's perspective, but recycling its slug could cause confusion (e.g. old bookmarks suddenly pointing somewhere new).
 - **`expires_at` must be in the future when provided.** A link with an expiry that is already in the past would be immediately unreachable, so this is treated as a validation error rather than a legal but immediately-expired link.
