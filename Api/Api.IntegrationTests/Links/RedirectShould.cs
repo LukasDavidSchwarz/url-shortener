@@ -34,6 +34,7 @@ public class RedirectShould
         // Arrange
         await DatabaseTestUtility.ClearAllTablesAsync();
         await using var context = DatabaseTestUtility.CreateContext();
+        
         var existingLinkEntity = new LinkEntity(
             slug: "aktion-2025",
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
@@ -57,6 +58,7 @@ public class RedirectShould
         // Arrange
         await DatabaseTestUtility.ClearAllTablesAsync();
         await using var context = DatabaseTestUtility.CreateContext();
+        
         var existingLinkEntity = new LinkEntity(
             slug: "aktion-2025",
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
@@ -113,6 +115,7 @@ public class RedirectShould
         // Arrange
         await DatabaseTestUtility.ClearAllTablesAsync();
         var context = DatabaseTestUtility.CreateContext();
+        
         var existingLinkEntity = new LinkEntity(
             slug: "expired-slug",
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
