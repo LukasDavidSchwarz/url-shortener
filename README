@@ -1,0 +1,6 @@
+# URL Shortener
+
+## Assumptions
+### Creating link with an already deactivated slug
+When attempting to create a new link with a slug that is already in use, but that existing link is deactivated, the creation should still fail.
+
