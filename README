@@ -54,7 +54,10 @@ Returns 409 Conflict. This includes the case where the existing link with the sa
 The unique database constraint ensures only one succeeds; the other receives 409 Conflict. No explicit concurrency test exists, but the constraint makes this safe.
 
 #### Reserved word in slug
-A slug containing any word from the configurable `ReservedSlugSubstrings` list (e.g. `api`, `admin`, `health`) is rejected with 422 Unprocessable Entity during request validation. Covered by integration tests.
+A slug containing any word from the configurable `ReservedSlugSubstrings` list (e.g. `api`, `admin`, `health`, `alive`) is rejected with 422 Unprocessable Entity during request validation. Covered by integration tests.
+
+#### Invalid slug format or length
+A custom slug must be at least 3 characters long and may only contain URL-safe characters (letters, digits, hyphens, underscores). Anything outside that character set or shorter than 3 characters is rejected with 422 Unprocessable Entity during request validation. Covered by integration tests.
 
 #### Syntactically invalid URL
 Non-HTTP/HTTPS or malformed URLs (e.g. `ftp://…`, `not-a-url`, empty string) are rejected with 422 Unprocessable Entity. Covered by integration tests.
@@ -74,7 +77,7 @@ Click tracking is fire-and-forget (non-blocking) to avoid slowing down the redir
 
 ## Trade-offs & deliberately omitted aspects
 
-- **Fire-and-forget click tracking swallows exceptions silently.** The `TODO` comment in `LinkRedirector` acknowledges this. A production implementation should attach a continuation that logs any failure.
+- **Fire-and-forget click tracking passes `CancellationToken.None` to the write call.** The HTTP request's cancellation token is cancelled as soon as the redirect response is sent, which would abort the in-flight DB write and silently drop the click. `CancellationToken.None` avoids this at the cost of the write having no timeout. Exceptions from the unawaited task are still swallowed silently — a production implementation should attach a continuation that logs any failure.
 - **Clean code over performance**. I wanted to demonstrate my understanding of how to write maintainable code, but in this small project a focus on less indirection in favor of more performance and higher cohesion might be better suited.
 - **Domain has no validation**. If I had more time I would add and move validation of slugs and expiration date into the domain. I would also explore adding a Slug ValueObject.
 - **`Result` only supports single error**. Sometimes there is a need to support multiple errors for async code instead of just one.
@@ -85,5 +88,7 @@ Click tracking is fire-and-forget (non-blocking) to avoid slowing down the redir
 
 ## Assumptions
 
+### 302 (temporary) redirect instead of 301 (permanent)
+- `GET /{slug}` responds with 302 Found rather than 301 Moved Permanently. A 301 would be cached permanently by browsers, meaning any later change to the destination URL would be invisible to returning visitors. 302 forces a fresh lookup on every visit, which I assume to be the intended behavior.
 - **Deactivated slugs remain reserved.** Creating a new link with a slug that belongs to an already-deactivated link still returns 409 Conflict. A deactivated link is permanently gone from the user's perspective, but recycling its slug could cause confusion (e.g. old bookmarks suddenly pointing somewhere new).
 - **`expires_at` must be in the future when provided.** A link with an expiry that is already in the past would be immediately unreachable, so this is treated as a validation error rather than a legal but immediately-expired link.
