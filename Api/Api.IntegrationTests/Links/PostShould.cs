@@ -37,7 +37,7 @@ public class PostShould
         var request = new Request(
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
             slug: "aktion-2025",
-            expires_at: DateTime.Parse("2025-12-31T23:59:59Z")
+            expires_at: DateTime.UtcNow + TimeSpan.FromSeconds(2)
         );
 
         // Act
@@ -60,11 +60,10 @@ public class PostShould
     public async Task Return409_WhenCreatingLinkWithExistingSlug()
     {
         // Arrange
-        await DatabaseTestUtility.ClearAllTablesAsync();
         var request = new Request(
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
-            slug: "aktion-2025",
-            expires_at: DateTime.Parse("2025-12-31T23:59:59Z")
+            slug: "conflict-with-existing-slug",
+            expires_at: DateTime.UtcNow + TimeSpan.FromSeconds(2)
         );
 
         // Act
@@ -103,8 +102,24 @@ public class PostShould
         // Arrange
         var request = new Request(
             url: invalidUrl,
-            slug: "aktion-2025",
+            slug: "url-is-wrong",
             expires_at: DateTime.Parse("2025-12-31T23:59:59Z")
+        );
+
+        // Act
+        var httpResponse = await _client.PostAsJsonAsync("/api/links", request);
+
+        // Assert
+        httpResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+    
+    public async Task Return422_WhenPassedInExpirationDateIsInThePast(string invalidUrl)
+    {
+        // Arrange
+        var request = new Request(
+            url: invalidUrl,
+            slug: "expires-in-the-past",
+            expires_at: DateTime.UtcNow - TimeSpan.FromSeconds(1)
         );
 
         // Act

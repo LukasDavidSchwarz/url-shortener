@@ -1,7 +1,6 @@
 using Domain;
 using FastEndpoints;
 using FluentValidation;
-using Microsoft.Extensions.Primitives;
 
 namespace Api.Links;
 
@@ -29,6 +28,10 @@ public class CreateLinkRequestValidator : Validator<CreateLinkRequest>
         RuleFor(x => x.slug)
             .Must(slug => !reservedSubstrings.Any(r => slug.Contains(r, StringComparison.OrdinalIgnoreCase)))
             .WithMessage("slug contains a reserved word.");
+
+        RuleFor(x => x.expires_at)
+            .GreaterThan(DateTime.UtcNow)
+            .WithMessage("must be in the future.");
     }
 }
 
