@@ -1,4 +1,6 @@
 using Domain;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence;
 
@@ -11,10 +13,20 @@ public class LinkRepository : ILinkRepository
         _dbContext = dbContext;
     }
 
-    public async Task CreateAsync(Link link, CancellationToken ct = default)
+    public async Task<bool> TryCreateAsync(Link link, CancellationToken ct = default)
     {
         var entity = LinkEntity.From(link);
         await _dbContext.Links.AddAsync(entity, ct);
-        await _dbContext.SaveChangesAsync(ct);
+        try
+        {
+            await _dbContext.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException dbEx) 
+            when(dbEx.InnerException is SqliteException { SqliteExtendedErrorCode: 1555 })
+        {
+            // slug is not unique
+            return false;
+        }
+        return true;
     }
 }

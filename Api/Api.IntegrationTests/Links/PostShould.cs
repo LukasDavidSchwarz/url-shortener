@@ -55,4 +55,25 @@ public class PostShould
         response.created_at.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(2));
         httpResponse.Headers.Location?.ToString().Should().Be($"/{request.slug}");
     }
+
+    [Test]
+    public async Task Return409_WhenCreatingLinkWithExistingSlug()
+    {
+        // Arrange
+        await DatabaseTestUtility.ClearAllTablesAsync();
+        var request = new
+        {
+            url = "https://www.example.com/sehr/langer/pfad?mit=parametern",
+            slug = "aktion-2025",
+            expires_at = DateTime.Parse("2025-12-31T23:59:59Z")
+        };
+
+        // Act
+        var httpResponse1 = await _client.PostAsJsonAsync("/api/links", request);
+        httpResponse1.EnsureSuccessStatusCode();
+        var httpResponse2 = await _client.PostAsJsonAsync("/api/links", request);
+
+        // Assert
+        httpResponse2.StatusCode.Should().Be(HttpStatusCode.Conflict);
+    }
 }

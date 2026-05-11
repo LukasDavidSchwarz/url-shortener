@@ -2,5 +2,9 @@ namespace Domain;
 
 public interface ILinkRepository
 {
-    Task CreateAsync(Link link, CancellationToken ct = default);
+    /// <summary>
+    /// Returns whether the creation succeeded.
+    /// Only returns false when <see cref="Link.Slug"/> was not unique.
+    /// </summary>
+    Task<bool> TryCreateAsync(Link link, CancellationToken ct = default);
 }

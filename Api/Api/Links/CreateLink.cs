@@ -1,11 +1,36 @@
 using Domain;
 using FastEndpoints;
+using FluentValidation;
+using Microsoft.Extensions.Primitives;
 
 namespace Api.Links;
 
 public record CreateLinkRequest(string url, string slug, DateTime expires_at);
 
 public record CreateLinkResponse(string slug, string short_url, string url, DateTime expires_at, DateTime created_at);
+
+public class CreateLinkRequestValidator : Validator<CreateLinkRequest>
+{
+    public CreateLinkRequestValidator(ILinkRepository linkRepository, IConfiguration configuration)
+    {
+        string[] reservedSubstrings = configuration.GetSection("ReservedSlugSubstrings").Get<string[]>() ?? [];
+
+        RuleFor(x => x.url)
+            .NotEmpty()
+            .Must(url => Uri.TryCreate(url, UriKind.Absolute, out var uri)
+                         && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            .WithMessage("url must be a valid HTTP or HTTPS URL.");
+
+        RuleFor(x => x.slug)
+            .NotEmpty()
+            .Matches(@"^[a-zA-Z0-9_-]+$")
+            .WithMessage("slug must only contain URL-safe characters (letters, digits, hyphens, underscores).");
+
+        RuleFor(x => x.slug)
+            .Must(slug => !reservedSubstrings.Any(r => slug.Contains(r, StringComparison.OrdinalIgnoreCase)))
+            .WithMessage("slug contains a reserved word.");
+    }
+}
 
 public class CreateLinkEndpoint : Endpoint<CreateLinkRequest, CreateLinkResponse>
 {
@@ -22,7 +47,7 @@ public class CreateLinkEndpoint : Endpoint<CreateLinkRequest, CreateLinkResponse
         AllowAnonymous();
     }
 
-    public override async Task<CreateLinkResponse> ExecuteAsync(CreateLinkRequest req, CancellationToken ct)
+    public override async Task HandleAsync(CreateLinkRequest req, CancellationToken ct)
     {
         var createdAt = DateTime.UtcNow;
         var link = new Link
@@ -33,8 +58,13 @@ public class CreateLinkEndpoint : Endpoint<CreateLinkRequest, CreateLinkResponse
             CreatedAt = createdAt
         };
 
-        await _linkRepository.CreateAsync(link, ct);
+        if (!await _linkRepository.TryCreateAsync(link, ct))
+        {
+            await Send.ErrorsAsync(StatusCodes.Status409Conflict, ct);
+            return;
+        }
 
+        var location = $"/{req.slug}";
         var baseUrl = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}";
         var shortUrl = $"{baseUrl}/{req.slug}";
         var response = new CreateLinkResponse(
@@ -44,9 +74,6 @@ public class CreateLinkEndpoint : Endpoint<CreateLinkRequest, CreateLinkResponse
             expires_at: link.ExpiresAt,
             created_at: link.CreatedAt
         );
-
-        HttpContext.Response.Headers.Location = $"/{req.slug}";
-        HttpContext.Response.StatusCode = 201;
-        return response;
+        await Send.CreatedAtAsync(endpointName: location, responseBody: response, cancellation: ct);
     }
 }
