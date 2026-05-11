@@ -12,6 +12,7 @@ public class PostShould
     private WebApplicationFactory<Program> _factory = null!;
     private HttpClient _client = null!;
 
+    private record Request(string url, string slug, DateTime expires_at);
     private record Response(string slug, string short_url, string url, DateTime expires_at, DateTime created_at);
 
     [SetUp]
@@ -33,12 +34,11 @@ public class PostShould
     {
         // Arrange
         await DatabaseTestUtility.ClearAllTablesAsync();
-        var request = new
-        {
-            url = "https://www.example.com/sehr/langer/pfad?mit=parametern",
-            slug = "aktion-2025",
-            expires_at = DateTime.Parse("2025-12-31T23:59:59Z")
-        };
+        var request = new Request(
+            url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
+            slug: "aktion-2025",
+            expires_at: DateTime.Parse("2025-12-31T23:59:59Z")
+        );
 
         // Act
         var httpResponse = await _client.PostAsJsonAsync("/api/links", request);
@@ -61,12 +61,11 @@ public class PostShould
     {
         // Arrange
         await DatabaseTestUtility.ClearAllTablesAsync();
-        var request = new
-        {
-            url = "https://www.example.com/sehr/langer/pfad?mit=parametern",
-            slug = "aktion-2025",
-            expires_at = DateTime.Parse("2025-12-31T23:59:59Z")
-        };
+        var request = new Request(
+            url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
+            slug: "aktion-2025",
+            expires_at: DateTime.Parse("2025-12-31T23:59:59Z")
+        );
 
         // Act
         var httpResponse1 = await _client.PostAsJsonAsync("/api/links", request);
@@ -75,5 +74,43 @@ public class PostShould
 
         // Assert
         httpResponse2.StatusCode.Should().Be(HttpStatusCode.Conflict);
+    }
+
+    [Test]
+    public async Task Return422_WhenPassedInSlugContainsReservedWord()
+    {
+        // Arrange
+        var request = new Request(
+            url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
+            slug: "admin-page",
+            expires_at: DateTime.Parse("2025-12-31T23:59:59Z")
+        );
+
+        // Act
+        var httpResponse = await _client.PostAsJsonAsync("/api/links", request);
+
+        // Assert
+        httpResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [TestCase("not-a-url")]
+    [TestCase("ftp://wrong-protocol.com/path")]
+    [TestCase("//missing-scheme.com")]
+    [TestCase("http://")]
+    [TestCase("")]
+    public async Task Return422_WhenPassedInUrlIsSyntacticallyIncorrect(string invalidUrl)
+    {
+        // Arrange
+        var request = new Request(
+            url: invalidUrl,
+            slug: "aktion-2025",
+            expires_at: DateTime.Parse("2025-12-31T23:59:59Z")
+        );
+
+        // Act
+        var httpResponse = await _client.PostAsJsonAsync("/api/links", request);
+
+        // Assert
+        httpResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 }
