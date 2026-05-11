@@ -1,4 +1,5 @@
 using Domain;
+using FastEndpoints;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +10,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Database") 
                       ?? throw new NotImplementedException("No database connection string provided!")));
 builder.Services.AddScoped<ILinkRepository, LinkRepository>();
+builder.Services.AddFastEndpoints();
 
 var app = builder.Build();
 
@@ -24,6 +26,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseFastEndpoints();
 
 app.Run();
 
