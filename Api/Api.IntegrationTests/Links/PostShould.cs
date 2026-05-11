@@ -96,7 +96,7 @@ public class PostShould : DefaultIntegrationFixture
         var httpResponse = await Client.PostAsJsonAsync("/api/links", request);
 
         // Assert
-        httpResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        httpResponse.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
     }
 
     [TestCase("not-a-url")]
@@ -117,7 +117,7 @@ public class PostShould : DefaultIntegrationFixture
         var httpResponse = await Client.PostAsJsonAsync("/api/links", request);
 
         // Assert
-        httpResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        httpResponse.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
     }
     
     [Test]
@@ -134,6 +134,6 @@ public class PostShould : DefaultIntegrationFixture
         var httpResponse = await Client.PostAsJsonAsync("/api/links", request);
 
         // Assert
-        httpResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        httpResponse.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
     }
 }

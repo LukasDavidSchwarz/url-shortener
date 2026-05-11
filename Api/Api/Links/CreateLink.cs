@@ -60,7 +60,7 @@ public static class CreateLinkEndpoint
     {
         var validationResult = await validator.ValidateAsync(req, ct);
         if (!validationResult.IsValid)
-            return Results.BadRequest(validationResult.Errors);
+            return Results.UnprocessableEntity(validationResult.Errors);
 
         var result = await linkFactory.CreateNewLinkAsync(req.url, req.slug, req.expires_at, ct);
         if (result.IsError)
