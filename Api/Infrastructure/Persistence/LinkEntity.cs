@@ -2,7 +2,7 @@
 
 namespace Infrastructure.Persistence;
 
-public class LinkEntity
+internal class LinkEntity
 {
     public string Slug { get; private set; } = null!;
     public string Url { get; private set; } = null!;
