@@ -11,12 +11,23 @@ public class LinkEntity
 
     private LinkEntity() { }
 
-    private LinkEntity(string slug, string url, DateTime expiresAt, DateTime createdAt)
+    internal LinkEntity(string slug, string url, DateTime expiresAt, DateTime createdAt)
     {
         Slug = slug;
         Url = url;
         ExpiresAt = expiresAt;
         CreatedAt = createdAt;
+    }
+
+    public Link ToModel()
+    {
+        return new Link
+        {
+            Slug = Slug,
+            Url = Url,
+            ExpiresAt = ExpiresAt,
+            CreatedAt = CreatedAt,
+        };
     }
 
     public static LinkEntity From(Link link)

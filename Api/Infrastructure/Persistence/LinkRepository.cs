@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence;
 
-public class LinkRepository : ILinkWriteRepository
+public class LinkRepository : ILinkWriteRepository, ILinkReadRepository
 {
     private readonly AppDbContext _dbContext;
 
@@ -28,5 +28,11 @@ public class LinkRepository : ILinkWriteRepository
             return false;
         }
         return true;
+    }
+
+    public async Task<Link?> FindLinkAsync(string slug, CancellationToken ct)
+    {
+        var linkEntity = await _dbContext.Links.FirstOrDefaultAsync(link => link.Slug == slug, cancellationToken: ct);
+        return linkEntity?.ToModel();
     }
 }
