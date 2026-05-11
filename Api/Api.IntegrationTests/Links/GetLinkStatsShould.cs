@@ -3,16 +3,12 @@ using System.Net.Http.Json;
 using Api.IntegrationTests.Shared;
 using AwesomeAssertions;
 using Infrastructure.Persistence;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Api.IntegrationTests.Links;
 
 [TestFixture]
-public class GetLinkStatsShould
+public class GetLinkStatsShould : DefaultIntegrationFixture
 {
-    private WebApplicationFactory<Program> _factory = null!;
-    private HttpClient _client = null!;
-
     private record ClicksPerDayResponse(DateOnly date, int count);
     private record TopReferrerResponse(string referrer, int count);
     private record TopUserAgentResponse(string userAgent, int count);
@@ -22,20 +18,6 @@ public class GetLinkStatsShould
         IReadOnlyList<ClicksPerDayResponse> clicks_per_day,
         IReadOnlyList<TopReferrerResponse> top_referrers,
         IReadOnlyList<TopUserAgentResponse> top_user_agents);
-
-    [SetUp]
-    public void SetUp()
-    {
-        _factory = new TestWebAppFactory();
-        _client = _factory.CreateClient();
-    }
-
-    [TearDown]
-    public void TearDown()
-    {
-        _client.Dispose();
-        _factory.Dispose();
-    }
 
     [Test]
     public async Task Return200_WithCorrectStats_WhenSlugHasClicks()
@@ -66,7 +48,7 @@ public class GetLinkStatsShould
         await context.SaveChangesAsync();
 
         // Act
-        var httpResponse = await _client.GetAsync($"/api/links/{link.Slug}/stats");
+        var httpResponse = await Client.GetAsync($"/api/links/{link.Slug}/stats");
 
         // Assert
         httpResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -110,7 +92,7 @@ public class GetLinkStatsShould
         await context.SaveChangesAsync();
 
         // Act
-        var httpResponse = await _client.GetAsync($"/api/links/{link.Slug}/stats");
+        var httpResponse = await Client.GetAsync($"/api/links/{link.Slug}/stats");
 
         // Assert
         httpResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -128,11 +110,8 @@ public class GetLinkStatsShould
     [Test]
     public async Task Return404_WhenSlugDoesNotExist()
     {
-        // Arrange
-        await DatabaseTestUtility.ClearAllTablesAsync();
-
         // Act
-        var httpResponse = await _client.GetAsync("/api/links/unknown-slug/stats");
+        var httpResponse = await Client.GetAsync("/api/links/unknown-slug/stats");
 
         // Assert
         httpResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);

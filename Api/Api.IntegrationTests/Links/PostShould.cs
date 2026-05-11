@@ -2,32 +2,14 @@ using System.Net;
 using System.Net.Http.Json;
 using Api.IntegrationTests.Shared;
 using AwesomeAssertions;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Api.IntegrationTests.Links;
 
 [TestFixture]
-public class PostShould
+public class PostShould : DefaultIntegrationFixture
 {
-    private WebApplicationFactory<Program> _factory = null!;
-    private HttpClient _client = null!;
-
     private record Request(string url, string slug, DateTime expires_at);
     private record Response(string slug, string short_url, string url, DateTime expires_at, DateTime created_at);
-
-    [SetUp]
-    public void SetUp()
-    {
-        _factory = new TestWebAppFactory();
-        _client = _factory.CreateClient();
-    }
-
-    [TearDown]
-    public void TearDown()
-    {
-        _client.Dispose();
-        _factory.Dispose();
-    }
 
     [Test]
     public async Task Return201_WhenCreatingLinkWithExampleParameters()
@@ -41,7 +23,7 @@ public class PostShould
         );
 
         // Act
-        var httpResponse = await _client.PostAsJsonAsync("/api/links", request);
+        var httpResponse = await Client.PostAsJsonAsync("/api/links", request);
 
         // Assert
         httpResponse.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -49,7 +31,7 @@ public class PostShould
         var response = await httpResponse.Content.ReadFromJsonAsync<Response>();
         response.Should().NotBeNull();
         response.slug.Should().Be(request.slug);
-        response.short_url.Should().Be($"{_client.BaseAddress}{request.slug}");
+        response.short_url.Should().Be($"{Client.BaseAddress}{request.slug}");
         response.url.Should().Be(request.url);
         response.expires_at.Should().Be(request.expires_at);
         response.created_at.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(2));
@@ -67,9 +49,9 @@ public class PostShould
         );
 
         // Act
-        var httpResponse1 = await _client.PostAsJsonAsync("/api/links", request);
+        var httpResponse1 = await Client.PostAsJsonAsync("/api/links", request);
         httpResponse1.EnsureSuccessStatusCode();
-        var httpResponse2 = await _client.PostAsJsonAsync("/api/links", request);
+        var httpResponse2 = await Client.PostAsJsonAsync("/api/links", request);
 
         // Assert
         httpResponse2.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -86,7 +68,7 @@ public class PostShould
         );
 
         // Act
-        var httpResponse = await _client.PostAsJsonAsync("/api/links", request);
+        var httpResponse = await Client.PostAsJsonAsync("/api/links", request);
 
         // Assert
         httpResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -107,7 +89,7 @@ public class PostShould
         );
 
         // Act
-        var httpResponse = await _client.PostAsJsonAsync("/api/links", request);
+        var httpResponse = await Client.PostAsJsonAsync("/api/links", request);
 
         // Assert
         httpResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -123,7 +105,7 @@ public class PostShould
         );
 
         // Act
-        var httpResponse = await _client.PostAsJsonAsync("/api/links", request);
+        var httpResponse = await Client.PostAsJsonAsync("/api/links", request);
 
         // Assert
         httpResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);

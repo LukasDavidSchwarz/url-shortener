@@ -9,23 +9,12 @@ using Microsoft.EntityFrameworkCore;
 namespace Api.IntegrationTests.Links;
 
 [TestFixture]
-public class RedirectShould
+public class RedirectShould : DefaultIntegrationFixture
 {
-    private WebApplicationFactory<Program> _factory = null!;
-    private HttpClient _client = null!;
-    
-    [SetUp]
-    public void SetUp()
+    public override void SetUp()
     {
-        _factory = new TestWebAppFactory();
-        _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-    }
-
-    [TearDown]
-    public void TearDown()
-    {
-        _client.Dispose();
-        _factory.Dispose();
+        base.SetUp();
+        Client = Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
     }
 
     [Test]
@@ -45,7 +34,7 @@ public class RedirectShould
         await context.SaveChangesAsync();
 
         // Act
-        var httpResponse = await _client.GetAsync($"/{existingLinkEntity.Slug}");
+        var httpResponse = await Client.GetAsync($"/{existingLinkEntity.Slug}");
 
         // Assert
         httpResponse.StatusCode.Should().Be(HttpStatusCode.Redirect);
@@ -80,7 +69,7 @@ public class RedirectShould
         };
 
         // Act
-        _ = await _client.SendAsync(request);
+        _ = await Client.SendAsync(request);
         await Task.Delay(TimeSpan.FromSeconds(0.5)); // wait for non-blocking creation of click
 
         // Assert
@@ -103,7 +92,7 @@ public class RedirectShould
         await DatabaseTestUtility.ClearAllTablesAsync();
 
         // Act
-        var httpResponse = await _client.GetAsync("/unknown-slug");
+        var httpResponse = await Client.GetAsync("/unknown-slug");
 
         // Assert
         httpResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -126,7 +115,7 @@ public class RedirectShould
         await context.SaveChangesAsync();
 
         // Act
-        var httpResponse = await _client.GetAsync($"/{existingLinkEntity.Slug}");
+        var httpResponse = await Client.GetAsync($"/{existingLinkEntity.Slug}");
 
         // Assert
         httpResponse.StatusCode.Should().Be(HttpStatusCode.Gone);
