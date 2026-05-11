@@ -1,0 +1,85 @@
+@baseUrl = http://localhost:5298
+
+### Create a link with a custom slug
+POST {{baseUrl}}/api/links
+Content-Type: application/json
+
+{
+  "url": "https://www.example.com/sehr/langer/pfad?mit=parametern",
+  "slug": "aktion-2025",
+  "expires_at": "2027-12-31T23:59:59Z"
+}
+
+### Create a link with auto-generated slug
+POST {{baseUrl}}/api/links
+Content-Type: application/json
+
+{
+  "url": "https://www.example.com/another/long/path",
+  "expires_at": "2027-12-31T23:59:59Z"
+}
+
+### Create a link — invalid URL (expect 422)
+POST {{baseUrl}}/api/links
+Content-Type: application/json
+
+{
+  "url": "not-a-url",
+  "slug": "bad-url",
+  "expires_at": "2027-12-31T23:59:59Z"
+}
+
+### Create a link — reserved slug (expect 422)
+POST {{baseUrl}}/api/links
+Content-Type: application/json
+
+{
+  "url": "https://www.example.com/path",
+  "slug": "admin-page",
+  "expires_at": "2027-12-31T23:59:59Z"
+}
+
+### Create a link — duplicate slug (expect 409, run after first create)
+POST {{baseUrl}}/api/links
+Content-Type: application/json
+
+{
+  "url": "https://www.example.com/sehr/langer/pfad?mit=parametern",
+  "slug": "aktion-2025",
+  "expires_at": "2027-12-31T23:59:59Z"
+}
+
+###
+
+### Get link metadata
+GET {{baseUrl}}/api/links/aktion-2025
+
+### Get link metadata — non-existent slug (expect 404)
+GET {{baseUrl}}/api/links/does-not-exist
+
+###
+
+### Get link stats
+GET {{baseUrl}}/api/links/aktion-2025/stats
+
+### Get link stats — non-existent slug (expect 404)
+GET {{baseUrl}}/api/links/does-not-exist/stats
+
+###
+
+### Follow/redirect a link (expect 302)
+GET {{baseUrl}}/aktion-2025
+
+### Follow/redirect — non-existent slug (expect 404)
+GET {{baseUrl}}/unknown-slug
+
+###
+
+### Deactivate a link
+DELETE {{baseUrl}}/api/links/aktion-2025
+
+### Deactivate — non-existent slug (expect 404)
+DELETE {{baseUrl}}/api/links/does-not-exist
+
+### Deactivate — already deactivated link (expect 410)
+DELETE {{baseUrl}}/api/links/aktion-2025
