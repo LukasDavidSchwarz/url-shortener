@@ -3,7 +3,7 @@
   <Project Path="Api/Api.csproj" />
   
   <Folder Name="/Solution Items/">
-    <File Path="../README" />
+    <File Path="../README.md" />
     <File Path="../exercise_instructions.md" />
   </Folder>
   <Project Path="Domain/Domain.csproj" />
