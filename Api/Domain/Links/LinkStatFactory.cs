@@ -18,7 +18,7 @@ public class LinkStatFactory(ILinkReadRepository linkReadRepository, IClickReadR
         var clicksPerDay = clicks
             .GroupBy(c => DateOnly.FromDateTime(c.CreatedAt))
             .Select(g => new ClicksPerDay(g.Key, g.Count()))
-            .OrderBy(c => c.Date)
+            .OrderByDescending(c => c.Date)
             .ToList();
 
         var topReferrers = clicks
