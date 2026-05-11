@@ -1,10 +1,8 @@
 using Api.Shared;
 using Domain;
-using FastEndpoints;
 
 namespace Api.Links;
 
-public record GetLinkStatsRequest(string slug);
 public record GetLinkStatsResponse(
     string slug,
     int total_clicks,
@@ -12,30 +10,29 @@ public record GetLinkStatsResponse(
     IReadOnlyList<TopReferrer> top_referrers,
     IReadOnlyList<TopUserAgent> top_user_agents);
 
-public class GetLinkStatsEndpoint(LinkStatFactory linkStatFactory) : Endpoint<GetLinkStatsRequest, GetLinkStatsResponse>
+public static class GetLinkStatsEndpoint
 {
-    public override void Configure()
+    public static void Map(IEndpointRouteBuilder app)
     {
-        Get("api/links/{slug}/stats");
-        AllowAnonymous();
+        app.MapGet("/api/links/{slug}/stats", HandleAsync);
     }
 
-    public override async Task HandleAsync(GetLinkStatsRequest req, CancellationToken ct)
+    private static async Task<IResult> HandleAsync(
+        string slug,
+        LinkStatFactory linkStatFactory,
+        CancellationToken ct)
     {
-        var result = await linkStatFactory.CreateAsync(req.slug, ct);
+        var result = await linkStatFactory.CreateAsync(slug, ct);
         if (result.IsError)
-        {
-            await Send.ErrorAsync(result.Error, ct: ct);
-            return;
-        }
+            return result.Error.ToErrorResult();
 
         var stats = result.Value;
-        await Send.OkAsync(new GetLinkStatsResponse(
+        return Results.Ok(new GetLinkStatsResponse(
             stats.Slug,
             stats.TotalClicks,
             stats.ClicksPerDay,
             stats.TopReferrers,
             stats.TopUserAgents
-        ), cancellation: ct);
+        ));
     }
 }

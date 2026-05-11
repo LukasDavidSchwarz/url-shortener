@@ -1,37 +1,35 @@
 using Api.Shared;
 using Domain;
-using FastEndpoints;
 
 namespace Api.Links;
 
-public record GetLinkRequest(string slug);
 public record GetLinkResponse(string slug, string short_url, string url, DateTime expires_at, DateTime created_at);
 
-public class GetLinkEndpoint(ILinkReadRepository linkReadRepository) : Endpoint<GetLinkRequest, GetLinkResponse>
+public static class GetLinkEndpoint
 {
-    public override void Configure()
+    public static void Map(IEndpointRouteBuilder app)
     {
-        Get("api/links/{slug}");
-        AllowAnonymous();
+        app.MapGet("/api/links/{slug}", HandleAsync);
     }
 
-    public override async Task HandleAsync(GetLinkRequest req, CancellationToken ct)
+    private static async Task<IResult> HandleAsync(
+        string slug,
+        ILinkReadRepository linkReadRepository,
+        HttpContext httpContext,
+        CancellationToken ct)
     {
-        var link = await linkReadRepository.FindLinkAsync(req.slug, ct);
+        var link = await linkReadRepository.FindLinkAsync(slug, ct);
         if (link is null)
-        {
-            await Send.ErrorAsync(new NoMatchingLinkForSlugError(), ct);
-            return;
-        }
+            return new NoMatchingLinkForSlugError().ToErrorResult();
 
-        var baseUrl = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}";
+        var baseUrl = $"{httpContext.Request.Scheme}://{httpContext.Request.Host}";
         var shortUrl = $"{baseUrl}/{link.Slug}";
-        await Send.OkAsync(new GetLinkResponse(
+        return Results.Ok(new GetLinkResponse(
             slug: link.Slug,
             short_url: shortUrl,
             url: link.Url,
             expires_at: link.ExpiresAt,
             created_at: link.CreatedAt
-        ), cancellation: ct);
+        ));
     }
 }

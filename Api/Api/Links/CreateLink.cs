@@ -1,6 +1,5 @@
 using Api.Shared;
 using Domain;
-using FastEndpoints;
 using FluentValidation;
 
 namespace Api.Links;
@@ -9,11 +8,11 @@ public record CreateLinkRequest(string url, string? slug, DateTime expires_at);
 
 public record CreateLinkResponse(string slug, string short_url, string url, DateTime expires_at, DateTime created_at);
 
-public class CreateLinkRequestValidator : Validator<CreateLinkRequest>
+public class CreateLinkRequestValidator : AbstractValidator<CreateLinkRequest>
 {
     private const int MIN_SLUG_LENGTH = 3;
 
-    public CreateLinkRequestValidator(ILinkWriteRepository linkWriteRepository, IConfiguration configuration)
+    public CreateLinkRequestValidator(IConfiguration configuration)
     {
         string[] reservedSubstrings = configuration.GetSection("ReservedSlugSubstrings").Get<string[]>() ?? [];
 
@@ -28,7 +27,7 @@ public class CreateLinkRequestValidator : Validator<CreateLinkRequest>
             RuleFor(x => x.slug)
                 .Matches(@"^[a-zA-Z0-9_-]+$")
                 .WithMessage("slug must only contain URL-safe characters (letters, digits, hyphens, underscores).");
-            
+
             RuleFor(x => x.slug!.Length)
                 .GreaterThan(MIN_SLUG_LENGTH)
                 .WithMessage($"slug must contain at least {MIN_SLUG_LENGTH} characters.");
@@ -44,33 +43,31 @@ public class CreateLinkRequestValidator : Validator<CreateLinkRequest>
     }
 }
 
-public class CreateLinkEndpoint : Endpoint<CreateLinkRequest, CreateLinkResponse>
+public static class CreateLinkEndpoint
 {
-    private readonly LinkFactory _linkFactory;
-
-    public CreateLinkEndpoint(LinkFactory linkFactory)
+    public static void Map(IEndpointRouteBuilder app)
     {
-        _linkFactory = linkFactory;
-    }
-    
-    public override void Configure()
-    {
-        Post("/api/links");
-        AllowAnonymous();
+        app.MapPost("/api/links", HandleAsync);
     }
 
-    public override async Task HandleAsync(CreateLinkRequest req, CancellationToken ct)
+    private static async Task<IResult> HandleAsync(
+        CreateLinkRequest req,
+        LinkFactory linkFactory,
+        IValidator<CreateLinkRequest> validator,
+        HttpContext httpContext,
+        CancellationToken ct)
     {
-        var result = await _linkFactory.CreateNewLinkAsync(req.url, req.slug, req.expires_at, ct);
+        var validationResult = await validator.ValidateAsync(req, ct);
+        if (!validationResult.IsValid)
+            return Results.BadRequest(validationResult.Errors);
+
+        var result = await linkFactory.CreateNewLinkAsync(req.url, req.slug, req.expires_at, ct);
         if (result.IsError)
-        {
-            await Send.ErrorAsync(result.Error, ct);
-            return;
-        }
+            return result.Error.ToErrorResult();
 
         var link = result.Value;
         var location = $"/{link.Slug}";
-        var baseUrl = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}";
+        var baseUrl = $"{httpContext.Request.Scheme}://{httpContext.Request.Host}";
         var shortUrl = $"{baseUrl}/{link.Slug}";
         var response = new CreateLinkResponse(
             slug: link.Slug,
@@ -79,6 +76,6 @@ public class CreateLinkEndpoint : Endpoint<CreateLinkRequest, CreateLinkResponse
             expires_at: link.ExpiresAt,
             created_at: link.CreatedAt
         );
-        await Send.CreatedAtAsync(endpointName: location, responseBody: response, cancellation: ct);
+        return Results.Created(location, response);
     }
 }

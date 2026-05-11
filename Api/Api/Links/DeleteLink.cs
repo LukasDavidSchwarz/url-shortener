@@ -1,28 +1,23 @@
 using Api.Shared;
 using Domain;
-using FastEndpoints;
 
 namespace Api.Links;
 
-public record DeleteLinkRequest(string slug);
-
-public class DeleteLinkEndpoint(LinkDeactivator linkDeactivator) : Endpoint<DeleteLinkRequest>
+public static class DeleteLinkEndpoint
 {
-    public override void Configure()
+    public static void Map(IEndpointRouteBuilder app)
     {
-        Delete("api/links/{slug}");
-        AllowAnonymous();
+        app.MapDelete("/api/links/{slug}", HandleAsync);
     }
 
-    public override async Task HandleAsync(DeleteLinkRequest req, CancellationToken ct)
+    private static async Task<IResult> HandleAsync(
+        string slug,
+        LinkDeactivator linkDeactivator,
+        CancellationToken ct)
     {
-        var result = await linkDeactivator.DeactivateAsync(req.slug, ct);
-        if (result.IsError)
-        {
-            await Send.ErrorAsync(result.Error, ct);
-            return;
-        }
-
-        await Send.NoContentAsync(ct);
+        var result = await linkDeactivator.DeactivateAsync(slug, ct);
+        return result.IsError 
+            ? result.Error.ToErrorResult() 
+            : Results.NoContent();
     }
 }

@@ -1,30 +1,27 @@
 using Api.Shared;
 using Domain;
-using FastEndpoints;
 
 namespace Api.Links;
 
-public record FollowLinkRequest(string slug);
-
-public class FollowLinkEndpoint(LinkRedirector linkRedirector) : Endpoint<FollowLinkRequest>
+public static class FollowLinkEndpoint
 {
-    public override void Configure()
+    public static void Map(IEndpointRouteBuilder app)
     {
-        Get("/{slug}");
-        AllowAnonymous();
+        app.MapGet("/{slug}", HandleAsync);
     }
 
-    public override async Task HandleAsync(FollowLinkRequest req, CancellationToken ct)
+    private static async Task<IResult> HandleAsync(
+        string slug,
+        LinkRedirector linkRedirector,
+        HttpContext httpContext,
+        CancellationToken ct)
     {
-        var referrer = HttpContext.Request.Headers.Referer.ToString();
-        var userAgent = HttpContext.Request.Headers.UserAgent.ToString();
-        var result = await linkRedirector.TryRedirect(req.slug, referrer, userAgent, ct);
-        if (result.IsError)
-        {
-            await Send.ErrorAsync(result.Error, ct: ct);
-            return;
-        }
+        var referrer = httpContext.Request.Headers.Referer.ToString();
+        var userAgent = httpContext.Request.Headers.UserAgent.ToString();
+        var result = await linkRedirector.TryRedirect(slug, referrer, userAgent, ct);
         
-        await Send.RedirectAsync(result.Value, isPermanent: false, allowRemoteRedirects: true);
+        return result.IsError 
+            ? result.Error.ToErrorResult() 
+            : Results.Redirect(result.Value, permanent: false);
     }
 }
