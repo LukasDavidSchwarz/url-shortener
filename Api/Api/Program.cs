@@ -9,7 +9,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Database") 
                       ?? throw new NotImplementedException("No database connection string provided!")));
-builder.Services.AddScoped<ILinkRepository, LinkRepository>();
+builder.Services.AddScoped<ILinkWriteRepository, LinkRepository>();
+builder.Services.AddScoped<LinkFactory>();
 builder.Services.AddFastEndpoints();
 
 var app = builder.Build();
@@ -30,4 +31,7 @@ app.UseFastEndpoints();
 
 app.Run();
 
-public partial class Program { }
+namespace Api
+{
+    public partial class Program { }
+}

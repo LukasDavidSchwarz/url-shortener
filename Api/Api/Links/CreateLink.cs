@@ -1,3 +1,4 @@
+using Api.Shared;
 using Domain;
 using FastEndpoints;
 using FluentValidation;
@@ -10,7 +11,7 @@ public record CreateLinkResponse(string slug, string short_url, string url, Date
 
 public class CreateLinkRequestValidator : Validator<CreateLinkRequest>
 {
-    public CreateLinkRequestValidator(ILinkRepository linkRepository, IConfiguration configuration)
+    public CreateLinkRequestValidator(ILinkWriteRepository linkWriteRepository, IConfiguration configuration)
     {
         string[] reservedSubstrings = configuration.GetSection("ReservedSlugSubstrings").Get<string[]>() ?? [];
 
@@ -37,11 +38,11 @@ public class CreateLinkRequestValidator : Validator<CreateLinkRequest>
 
 public class CreateLinkEndpoint : Endpoint<CreateLinkRequest, CreateLinkResponse>
 {
-    private readonly ILinkRepository _linkRepository;
+    private readonly LinkFactory _linkFactory;
 
-    public CreateLinkEndpoint(ILinkRepository linkRepository)
+    public CreateLinkEndpoint(LinkFactory linkFactory)
     {
-        _linkRepository = linkRepository;
+        _linkFactory = linkFactory;
     }
     
     public override void Configure()
@@ -52,21 +53,14 @@ public class CreateLinkEndpoint : Endpoint<CreateLinkRequest, CreateLinkResponse
 
     public override async Task HandleAsync(CreateLinkRequest req, CancellationToken ct)
     {
-        var createdAt = DateTime.UtcNow;
-        var link = new Link
+        var result = await _linkFactory.CreateNewLinkAsync(req.url, req.slug, req.expires_at, ct);
+        if (result.IsError)
         {
-            Slug = req.slug,
-            Url = req.url,
-            ExpiresAt = req.expires_at,
-            CreatedAt = createdAt
-        };
-
-        if (!await _linkRepository.TryCreateAsync(link, ct))
-        {
-            await Send.ErrorsAsync(StatusCodes.Status409Conflict, ct);
+            await Send.ErrorAsync(result.Error, ct);
             return;
         }
 
+        var link = result.Value;
         var location = $"/{req.slug}";
         var baseUrl = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}";
         var shortUrl = $"{baseUrl}/{req.slug}";

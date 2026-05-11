@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence;
 
-public class LinkRepository : ILinkRepository
+public class LinkRepository : ILinkWriteRepository
 {
     private readonly AppDbContext _dbContext;
 

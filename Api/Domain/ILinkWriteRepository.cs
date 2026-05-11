@@ -1,6 +1,6 @@
 namespace Domain;
 
-public interface ILinkRepository
+public interface ILinkWriteRepository
 {
     /// <summary>
     /// Returns whether the creation succeeded.
