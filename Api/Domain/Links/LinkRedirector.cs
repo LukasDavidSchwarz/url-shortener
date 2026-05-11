@@ -1,4 +1,7 @@
-namespace Domain;
+using Domain.Clicks;
+using Domain.Shared;
+
+namespace Domain.Links;
 
 public class LinkRedirector(ILinkReadRepository linkReadRepository,
     IClickWriteRepository clickWriteRepository)
@@ -38,6 +41,3 @@ public class LinkRedirector(ILinkReadRepository linkReadRepository,
     }
 }
 
-public record NoMatchingLinkForSlugError() : Error(404);
-public record LinkIsDeactivatedError() : Error(410);
-public record LinkExpiredError() : Error(410);

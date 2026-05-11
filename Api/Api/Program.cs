@@ -1,5 +1,6 @@
 using Api.Links;
-using Domain;
+using Domain.Clicks;
+using Domain.Links;
 using FluentValidation;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;

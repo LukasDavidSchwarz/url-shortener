@@ -1,4 +1,6 @@
-namespace Domain;
+using Domain.Links;
+
+namespace Domain.Clicks;
 
 public record Click
 {

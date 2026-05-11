@@ -1,7 +1,8 @@
 using System.Security.Cryptography;
+using Domain.Shared;
 using Microsoft.Extensions.Logging;
 
-namespace Domain;
+namespace Domain.Links;
 
 public class LinkFactory(ILinkWriteRepository writeRepository,
     ILinkReadRepository readRepository,
@@ -63,5 +64,3 @@ public class LinkFactory(ILinkWriteRepository writeRepository,
         return new string(chars);
     }
 }
-
-public record LinkIsAlreadyPresentError() : Error(409);

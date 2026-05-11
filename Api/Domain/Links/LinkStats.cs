@@ -1,4 +1,4 @@
-namespace Domain;
+namespace Domain.Links;
 
 public record ClicksPerDay(DateOnly Date, int Count);
 public record TopReferrer(string Referrer, int Count);

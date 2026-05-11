@@ -1,4 +1,5 @@
-using Domain;
+
+using Domain.Clicks;
 
 namespace Infrastructure.Persistence;
 

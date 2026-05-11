@@ -1,5 +1,6 @@
 using Api.Shared;
-using Domain;
+
+using Domain.Links;
 
 namespace Api.Links;
 

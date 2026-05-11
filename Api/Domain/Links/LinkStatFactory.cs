@@ -1,4 +1,7 @@
-namespace Domain;
+using Domain.Clicks;
+using Domain.Shared;
+
+namespace Domain.Links;
 
 public class LinkStatFactory(ILinkReadRepository linkReadRepository, IClickReadRepository clickReadRepository)
 {

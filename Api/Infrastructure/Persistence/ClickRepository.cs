@@ -1,4 +1,5 @@
-using Domain;
+
+using Domain.Clicks;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence;

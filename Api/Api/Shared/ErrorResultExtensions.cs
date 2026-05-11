@@ -1,4 +1,5 @@
-using Domain;
+
+using Domain.Shared;
 
 namespace Api.Shared;
 

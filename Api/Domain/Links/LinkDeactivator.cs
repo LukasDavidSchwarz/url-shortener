@@ -1,4 +1,6 @@
-namespace Domain;
+using Domain.Shared;
+
+namespace Domain.Links;
 
 public class LinkDeactivator(ILinkReadRepository readRepository, ILinkWriteRepository writeRepository)
 {

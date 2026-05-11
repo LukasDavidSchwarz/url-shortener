@@ -1,5 +1,6 @@
 using Api.Shared;
-using Domain;
+
+using Domain.Links;
 using FluentValidation;
 
 namespace Api.Links;

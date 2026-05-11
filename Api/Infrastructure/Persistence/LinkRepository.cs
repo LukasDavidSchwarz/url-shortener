@@ -1,4 +1,4 @@
-using Domain;
+using Domain.Links;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 

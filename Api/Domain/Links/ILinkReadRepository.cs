@@ -1,4 +1,4 @@
-namespace Domain;
+namespace Domain.Links;
 
 public interface ILinkReadRepository
 {

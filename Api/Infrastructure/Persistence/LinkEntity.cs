@@ -1,4 +1,4 @@
-﻿using Domain;
+﻿using Domain.Links;
 
 namespace Infrastructure.Persistence;
 

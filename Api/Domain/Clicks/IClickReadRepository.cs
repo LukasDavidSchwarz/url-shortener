@@ -1,4 +1,4 @@
-namespace Domain;
+namespace Domain.Clicks;
 
 public interface IClickReadRepository
 {

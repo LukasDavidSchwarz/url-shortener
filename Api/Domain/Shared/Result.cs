@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace Domain;
+namespace Domain.Shared;
 
 public record Result<T>
 {
