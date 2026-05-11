@@ -11,23 +11,24 @@
 ## Architectural decisions
 
 ### Separate C# class libraries for Domain & Infrastructure
-- To prevent blending of route handling, domain & database code.
-- I don't like that this reduces cohesion of code that belongs together but I think the stronger boundaries are worth it, if the project is expected to grow or evolve over time. In this case it may have been overkill for the small scope, but I wanted to demonstrate my approach for stronger boundaries.
+- To prevent entangling of route handling, domain & database code.
+- I don't like that this reduces cohesion of code that belongs together but I think the stronger boundaries are worth it, if the project is expected to grow or evolve over time. In this case it may have been overkill for the small scope, but I wanted to demonstrate my approach anyway.
 
 ### SQLite database
 - To have persistence when updating/restarting the server.
-- Because using Entity Framework Core might be faster than rolling my own solution.
+- Because using Entity Framework Core might take less time than rolling my own solution.
+- I used SQLite over LiteDB because I have no experience with LiteDB and wanted to keep the database simple.
 
 ### Result Pattern
-I like to use the result pattern for non exceptional error states, because a method with return Type `Result<T>` communicates a possible error state more clearly to it's caller. Opposed to a throw statement in the method body that the caller would have to know about.
+I like to use the result pattern for non exceptional error states, because a method with return type `Result<T>` communicates possible error states more clearly to it's caller. Opposed to a throw statement in the method body that the caller would have to know about.
 
 ### Integration tests over unit tests
 I favor integration tests over unit tests, because:
+- Passing integration tests give me more confidence that things are working.
+- In this case they are not so slow, that they effect the Developer Experience.
+- I think they are a good fit for WebApi's where asserting specific responses for a request also makes sense to detect unintended breaking changes, which would negatively impact API consumers.
+- Unit tests help with a complex domain, but this domain didn't have a lot of business rules.
 - Unit tests often require boilerplate mocking.
-- Passing integration tests give me more confidence that things are working
-- In this case they are not so slow, that they effect the Developer Experience
-- I think they are a good fit for API's
-- Unit tests help with a complex domain, but this domain didn't have a lot of business rules
 
 ## Edge Cases
 
