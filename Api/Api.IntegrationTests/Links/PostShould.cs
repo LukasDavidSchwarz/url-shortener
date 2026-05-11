@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Api.IntegrationTests.Shared;
 using AwesomeAssertions;
+using Infrastructure.Persistence;
 
 namespace Api.IntegrationTests.Links;
 
@@ -63,29 +64,42 @@ public class PostShould : DefaultIntegrationFixture
         httpResponse.Headers.Location.Should().Be($"/{request.slug}");
     }
 
-    [Test]
-    public async Task Return409_WhenCreatingLinkWithExistingSlug()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Return409_WhenCreatingLinkWithExistingSlug(bool isExistingLinkDeactivated)
     {
         // Arrange
-        var request = new Request(
+        await DatabaseTestUtility.ClearAllTablesAsync();
+        var context = DatabaseTestUtility.CreateContext();
+        
+        var link = new LinkEntity(
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
             slug: "conflict-with-existing-slug",
-            expires_at: DateTime.UtcNow.AddSeconds(2)
+            expiresAt: DateTime.UtcNow.AddHours(2),
+            createdAt: DateTime.UtcNow,
+            isDeactivated: isExistingLinkDeactivated
+        );
+        context.Links.Add(link);
+        await context.SaveChangesAsync();
+        
+        var request = new Request(
+            url: "https://www.youtube.com/",
+            slug: link.Slug,
+            expires_at: DateTime.UtcNow.AddHours(2)
         );
 
         // Act
-        var httpResponse1 = await Client.PostAsJsonAsync("/api/links", request);
-        httpResponse1.EnsureSuccessStatusCode();
-        var httpResponse2 = await Client.PostAsJsonAsync("/api/links", request);
+        var httpResponse = await Client.PostAsJsonAsync("/api/links", request);
 
         // Assert
-        httpResponse2.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        httpResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
     }
 
     [Test]
     public async Task Return422_WhenPassedInSlugContainsReservedWord()
     {
         // Arrange
+        await DatabaseTestUtility.ClearAllTablesAsync();
         var request = new Request(
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
             slug: "admin-page",
@@ -107,6 +121,7 @@ public class PostShould : DefaultIntegrationFixture
     public async Task Return422_WhenPassedInUrlIsSyntacticallyIncorrect(string invalidUrl)
     {
         // Arrange
+        await DatabaseTestUtility.ClearAllTablesAsync();
         var request = new Request(
             url: invalidUrl,
             slug: "url-is-wrong",
@@ -124,6 +139,7 @@ public class PostShould : DefaultIntegrationFixture
     public async Task Return422_WhenPassedInExpirationDateIsInThePast()
     {
         // Arrange
+        await DatabaseTestUtility.ClearAllTablesAsync();
         var request = new Request(
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
             slug: "expires-in-the-past",

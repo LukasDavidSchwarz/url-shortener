@@ -1,7 +1,37 @@
 # URL Shortener
 
-## Assumptions
-### Creating link with an already deactivated slug
-When attempting to create a new link with a slug that is already in use, but that existing link is deactivated, the creation should still fail.
+## Setup
+- Requires .Net 10
+- Clone the repo
+- From the repository directory:
+    - Run integration tests `dotnet test Api`
+    - Start the server `dotnet run -p Api/Api`
+    - Send example requests by opening the `Api/Api/api.http` file in Rider or VisualStudio
 
-### `expires_at` has to be in the future when creating link
+## Architectural decisions
+
+### Separate C# class libraries for Domain & Infrastructure
+- To prevent blending of route handling, domain & database code.
+- I don't like that this reduces cohesion of code that belongs together but I think the stronger boundaries are worth it, if the project is expected to grow or evolve over time. In this case it may have been overkill for the small scope, but I wanted to demonstrate my approach for stronger boundaries.
+
+### SQLite database
+- To have persistence when updating/restarting the server.
+- Because using Entity Framework Core might be faster than rolling my own solution.
+
+### Result Pattern
+I like to use the result pattern for non exceptional error states, because a method with return Type `Result<T>` communicates a possible error state more clearly to it's caller. Opposed to a throw statement in the method body that the caller would have to know about.
+
+### Integration tests over unit tests
+I favor integration tests over unit tests, because:
+- Unit tests often require boilerplate mocking.
+- Passing integration tests give me more confidence that things are working
+- In this case they are not so slow, that they effect the Developer Experience
+- I think they are a good fit for API's
+- Unit tests help with a complex domain, but this domain didn't have a lot of business rules
+
+## Edge Cases
+- `expires_at` could be in the past when creating a link
+- Two requests with the same slug being sent to `POST /api/links`
+
+
+## Assumptions
