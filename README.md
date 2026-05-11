@@ -85,6 +85,7 @@ Click tracking is fire-and-forget (non-blocking) to avoid slowing down the redir
 - **No rate limiting.** `POST /api/links` is unprotected against abuse. Adding ASP.NET Core rate limiting middleware would be straightforward but was out of scope.
 - **No OpenAPI beyond dev mode.** `MapOpenApi()` is only registered in the Development environment.
 - **SQLite as a single-writer database** limits write throughput.
+- **Did not implement bonus objectives.**
 
 ## Assumptions
 
