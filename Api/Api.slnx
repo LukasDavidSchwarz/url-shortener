@@ -7,4 +7,5 @@
     <File Path="../exercise_instructions.md" />
   </Folder>
   <Project Path="Domain/Domain.csproj" />
+  <Project Path="Infrastructure/Infrastructure.csproj" />
 </Solution>
