@@ -1,4 +1,9 @@
 <Solution>
   <Project Path="Api.IntegrationTests/Api.IntegrationTests.csproj" />
   <Project Path="Api/Api.csproj" />
+  
+  <Folder Name="/Solution Items/">
+    <File Path="../README" />
+    <File Path="../URL-Shortener 1.md" />
+  </Folder>
 </Solution>
