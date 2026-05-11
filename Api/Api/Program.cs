@@ -11,6 +11,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
                       ?? throw new NotImplementedException("No database connection string provided!")));
 builder.Services.AddScoped<ILinkWriteRepository, LinkRepository>();
 builder.Services.AddScoped<ILinkReadRepository, LinkRepository>();
+builder.Services.AddScoped<IClickWriteRepository, ClickRepository>();
 builder.Services.AddScoped<LinkFactory>();
 builder.Services.AddScoped<LinkRedirector>();
 builder.Services.AddFastEndpoints();
