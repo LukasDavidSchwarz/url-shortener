@@ -8,6 +8,7 @@ public class LinkEntity
     public string Url { get; private set; } = null!;
     public DateTime ExpiresAt { get; private set; }
     public DateTime CreatedAt { get; private set; }
+    public ICollection<ClickEntity> Clicks { get; private set; } = [];
 
     private LinkEntity() { }
 
