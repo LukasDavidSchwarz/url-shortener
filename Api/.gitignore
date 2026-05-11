@@ -458,3 +458,8 @@ $RECYCLE.BIN/
 ## Rider
 ##
 .idea/*
+
+##
+## SQLite DB
+##
+*.db*
