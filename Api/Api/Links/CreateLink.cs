@@ -5,12 +5,14 @@ using FluentValidation;
 
 namespace Api.Links;
 
-public record CreateLinkRequest(string url, string slug, DateTime expires_at);
+public record CreateLinkRequest(string url, string? slug, DateTime expires_at);
 
 public record CreateLinkResponse(string slug, string short_url, string url, DateTime expires_at, DateTime created_at);
 
 public class CreateLinkRequestValidator : Validator<CreateLinkRequest>
 {
+    private const int MIN_SLUG_LENGTH = 3;
+
     public CreateLinkRequestValidator(ILinkWriteRepository linkWriteRepository, IConfiguration configuration)
     {
         string[] reservedSubstrings = configuration.GetSection("ReservedSlugSubstrings").Get<string[]>() ?? [];
@@ -21,14 +23,20 @@ public class CreateLinkRequestValidator : Validator<CreateLinkRequest>
                          && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
             .WithMessage("url must be a valid HTTP or HTTPS URL.");
 
-        RuleFor(x => x.slug)
-            .NotEmpty()
-            .Matches(@"^[a-zA-Z0-9_-]+$")
-            .WithMessage("slug must only contain URL-safe characters (letters, digits, hyphens, underscores).");
+        When(x => x.slug is not null, () =>
+        {
+            RuleFor(x => x.slug)
+                .Matches(@"^[a-zA-Z0-9_-]+$")
+                .WithMessage("slug must only contain URL-safe characters (letters, digits, hyphens, underscores).");
+            
+            RuleFor(x => x.slug!.Length)
+                .GreaterThan(MIN_SLUG_LENGTH)
+                .WithMessage($"slug must contain at least {MIN_SLUG_LENGTH} characters.");
 
-        RuleFor(x => x.slug)
-            .Must(slug => !reservedSubstrings.Any(r => slug.Contains(r, StringComparison.OrdinalIgnoreCase)))
-            .WithMessage("slug contains a reserved word.");
+            RuleFor(x => x.slug)
+                .Must(slug => !reservedSubstrings.Any(r => slug!.Contains(r, StringComparison.OrdinalIgnoreCase)))
+                .WithMessage("slug contains a reserved word.");
+        });
 
         RuleFor(x => x.expires_at)
             .GreaterThan(DateTime.UtcNow)
@@ -61,9 +69,9 @@ public class CreateLinkEndpoint : Endpoint<CreateLinkRequest, CreateLinkResponse
         }
 
         var link = result.Value;
-        var location = $"/{req.slug}";
+        var location = $"/{link.Slug}";
         var baseUrl = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}";
-        var shortUrl = $"{baseUrl}/{req.slug}";
+        var shortUrl = $"{baseUrl}/{link.Slug}";
         var response = new CreateLinkResponse(
             slug: link.Slug,
             short_url: shortUrl,
