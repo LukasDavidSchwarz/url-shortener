@@ -16,7 +16,9 @@ public class FollowLinkEndpoint(LinkRedirector linkRedirector) : Endpoint<Follow
 
     public override async Task HandleAsync(FollowLinkRequest req, CancellationToken ct)
     {
-        var result = await linkRedirector.TryRedirect(req.slug, ct);
+        var referrer = HttpContext.Request.Headers.Referer.ToString();
+        var userAgent = HttpContext.Request.Headers.UserAgent.ToString();
+        var result = await linkRedirector.TryRedirect(req.slug, referrer, userAgent, ct);
         if (result.IsError)
         {
             await Send.ErrorAsync(result.Error, ct: ct);
