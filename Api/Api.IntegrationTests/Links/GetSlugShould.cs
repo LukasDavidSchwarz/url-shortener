@@ -27,8 +27,8 @@ public class GetSlugShould : DefaultIntegrationFixture
         var existingLinkEntity = new LinkEntity(
             slug: "aktion-2025",
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
-            expiresAt: DateTime.UtcNow - TimeSpan.FromDays(+1),
-            createdAt: DateTime.UtcNow - TimeSpan.FromDays(-1)
+            expiresAt: DateTime.UtcNow + TimeSpan.FromDays(1),
+            createdAt: DateTime.UtcNow - TimeSpan.FromDays(1)
         );
         context.Links.Add(existingLinkEntity);
         await context.SaveChangesAsync();
@@ -51,8 +51,8 @@ public class GetSlugShould : DefaultIntegrationFixture
         var existingLinkEntity = new LinkEntity(
             slug: "aktion-2025",
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
-            expiresAt: DateTime.UtcNow - TimeSpan.FromDays(+1),
-            createdAt: DateTime.UtcNow - TimeSpan.FromDays(-1)
+            expiresAt: DateTime.UtcNow + TimeSpan.FromDays(1),
+            createdAt: DateTime.UtcNow - TimeSpan.FromDays(1)
         );
         context.Links.Add(existingLinkEntity);
         await context.SaveChangesAsync();
@@ -108,8 +108,8 @@ public class GetSlugShould : DefaultIntegrationFixture
         var existingLinkEntity = new LinkEntity(
             slug: "expired-slug",
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
-            expiresAt: DateTime.UtcNow - TimeSpan.FromMinutes(-1),
-            createdAt: DateTime.UtcNow - TimeSpan.FromDays(-2)
+            expiresAt: DateTime.UtcNow - TimeSpan.FromMinutes(1),
+            createdAt: DateTime.UtcNow - TimeSpan.FromDays(2)
         );
         context.Links.Add(existingLinkEntity);
         await context.SaveChangesAsync();

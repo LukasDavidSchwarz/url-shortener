@@ -18,7 +18,7 @@ public class PostShould : DefaultIntegrationFixture
         var request = new Request(
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
             slug: null,
-            expires_at: DateTime.UtcNow + TimeSpan.FromHours(1)
+            expires_at: DateTime.UtcNow.AddHours(1)
         );
 
         // Act
@@ -44,7 +44,7 @@ public class PostShould : DefaultIntegrationFixture
         var request = new Request(
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
             slug: "aktion-2025",
-            expires_at: DateTime.UtcNow + TimeSpan.FromSeconds(2)
+            expires_at: DateTime.UtcNow.AddSeconds(2)
         );
 
         // Act
@@ -70,7 +70,7 @@ public class PostShould : DefaultIntegrationFixture
         var request = new Request(
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
             slug: "conflict-with-existing-slug",
-            expires_at: DateTime.UtcNow + TimeSpan.FromSeconds(2)
+            expires_at: DateTime.UtcNow.AddSeconds(2)
         );
 
         // Act
@@ -89,7 +89,7 @@ public class PostShould : DefaultIntegrationFixture
         var request = new Request(
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
             slug: "admin-page",
-            expires_at: DateTime.Parse("2025-12-31T23:59:59Z")
+            expires_at: DateTime.UtcNow.AddHours(1)
         );
 
         // Act
@@ -110,7 +110,7 @@ public class PostShould : DefaultIntegrationFixture
         var request = new Request(
             url: invalidUrl,
             slug: "url-is-wrong",
-            expires_at: DateTime.Parse("2025-12-31T23:59:59Z")
+            expires_at: DateTime.UtcNow.AddHours(1)
         );
 
         // Act

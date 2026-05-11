@@ -22,7 +22,7 @@ public class LinkRedirector(ILinkReadRepository linkReadRepository,
         }
 
         var utcNow = DateTime.UtcNow;
-        if (link.ExpiresAt > utcNow)
+        if (link.ExpiresAt <= utcNow)
         {
             return new LinkExpiredError();
         }
