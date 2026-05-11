@@ -54,10 +54,14 @@ public class GetLinkStatsShould
         await context.SaveChangesAsync();
 
         var today = DateTime.UtcNow.Date;
+        var yesterday = DateTime.UtcNow.Subtract(TimeSpan.FromDays(1)).Date;
+        var twoDaysAgo = DateTime.UtcNow.Subtract(TimeSpan.FromDays(2)).Date;
         context.Clicks.AddRange(
-            new ClickEntity(Guid.NewGuid(), link, "https://twitter.com/", "Mozilla/5.0", today),
-            new ClickEntity(Guid.NewGuid(), link, "https://twitter.com/", "Mozilla/5.0", today),
-            new ClickEntity(Guid.NewGuid(), link, "https://google.com/", "Chrome/120", today)
+            new ClickEntity(Guid.NewGuid(), link, "https://twitter.com/", "Chrome/120", today),
+            new ClickEntity(Guid.NewGuid(), link, "https://twitter.com/", "Chrome/120", yesterday),
+            new ClickEntity(Guid.NewGuid(), link, "https://google.com/", "Mozilla/5.0", yesterday),
+            new ClickEntity(Guid.NewGuid(), link, "https://youtube.com/", "Mozilla/5.0", twoDaysAgo),
+            new ClickEntity(Guid.NewGuid(), link, "https://wikipedia.org/", "Mozilla/5.0", today)
         );
         await context.SaveChangesAsync();
 
@@ -70,15 +74,21 @@ public class GetLinkStatsShould
         var response = await httpResponse.Content.ReadFromJsonAsync<StatsResponse>();
         response.Should().BeEquivalentTo(new StatsResponse(
             slug: link.Slug,
-            total_clicks: 3,
-            clicks_per_day: [new ClicksPerDayResponse(DateOnly.FromDateTime(today), 3)],
+            total_clicks: 5,
+            clicks_per_day: [
+                new ClicksPerDayResponse(DateOnly.FromDateTime(today), 2),
+                new ClicksPerDayResponse(DateOnly.FromDateTime(yesterday), 2),
+                new ClicksPerDayResponse(DateOnly.FromDateTime(twoDaysAgo), 1)
+            ],
             top_referrers: [
                 new TopReferrerResponse("https://twitter.com/", 2),
-                new TopReferrerResponse("https://google.com/", 1)
+                new TopReferrerResponse("https://google.com/", 1),
+                new TopReferrerResponse("https://youtube.com/", 1),
+                new TopReferrerResponse("https://wikipedia.org/", 1)
             ],
             top_user_agents: [
-                new TopUserAgentResponse("Mozilla/5.0", 2),
-                new TopUserAgentResponse("Chrome/120", 1)
+                new TopUserAgentResponse("Mozilla/5.0", 3),
+                new TopUserAgentResponse("Chrome/120", 2)
             ]
         ));
     }
