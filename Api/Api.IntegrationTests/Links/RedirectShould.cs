@@ -1,8 +1,10 @@
 using System.Net;
+using System.Net.Http.Headers;
 using Api.IntegrationTests.Shared;
 using AwesomeAssertions;
 using Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 
 namespace Api.IntegrationTests.Links;
 
@@ -27,11 +29,11 @@ public class RedirectShould
     }
 
     [Test]
-    public async Task Return301_WhenSlugIsActive_AndNotExpired()
+    public async Task Redirect_WhenSlugIsActive_AndNotExpired()
     {
         // Arrange
         await DatabaseTestUtility.ClearAllTablesAsync();
-        var context = DatabaseTestUtility.CreateContext();
+        await using var context = DatabaseTestUtility.CreateContext();
         var existingLinkEntity = new LinkEntity(
             slug: "aktion-2025",
             url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
@@ -47,6 +49,49 @@ public class RedirectShould
         // Assert
         httpResponse.StatusCode.Should().Be(HttpStatusCode.Redirect);
         httpResponse.Headers.Location.Should().Be(existingLinkEntity.Url);
+    }
+
+    [Test]
+    public async Task LogRedirection()
+    {
+        // Arrange
+        await DatabaseTestUtility.ClearAllTablesAsync();
+        await using var context = DatabaseTestUtility.CreateContext();
+        var existingLinkEntity = new LinkEntity(
+            slug: "aktion-2025",
+            url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
+            expiresAt: DateTime.UtcNow - TimeSpan.FromDays(+1),
+            createdAt: DateTime.UtcNow - TimeSpan.FromDays(-1)
+        );
+        context.Links.Add(existingLinkEntity);
+        await context.SaveChangesAsync();
+
+        const string referrer = "https://twitter.com/";
+        const string userAgent = "Mozilla/5.0";
+        var request = new HttpRequestMessage {
+            Method = HttpMethod.Get,
+            RequestUri = new Uri($"/{existingLinkEntity.Slug}"),
+            Headers = {
+                Referrer = new Uri(referrer),
+                UserAgent = { ProductInfoHeaderValue.Parse(userAgent) }
+            }
+        };
+
+        // Act
+        _ = await _client.SendAsync(request);
+        await Task.Delay(TimeSpan.FromSeconds(0.5)); // wait for non-blocking creation of click
+
+        // Assert
+        var allClicks = await context.Clicks
+            .AsNoTracking()
+            .Include(c => c.Link)
+            .ToListAsync();
+        allClicks.Should().ContainSingle();
+        var click = allClicks.First();
+        click.Link.Should().BeEquivalentTo(existingLinkEntity, config 
+            => config.Excluding(l => l.Clicks));
+        click.Referrer.Should().Be(referrer);
+        click.UserAgent.Should().Be(userAgent);
     }
 
     [Test]
