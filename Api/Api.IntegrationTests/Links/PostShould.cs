@@ -120,11 +120,12 @@ public class PostShould : DefaultIntegrationFixture
         httpResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
     
-    public async Task Return422_WhenPassedInExpirationDateIsInThePast(string invalidUrl)
+    [Test]
+    public async Task Return422_WhenPassedInExpirationDateIsInThePast()
     {
         // Arrange
         var request = new Request(
-            url: invalidUrl,
+            url: "https://www.example.com/sehr/langer/pfad?mit=parametern",
             slug: "expires-in-the-past",
             expires_at: DateTime.UtcNow - TimeSpan.FromSeconds(1)
         );
