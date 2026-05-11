@@ -68,17 +68,19 @@ public class GetLinkStatsShould
         httpResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
         var response = await httpResponse.Content.ReadFromJsonAsync<StatsResponse>();
-        response.Should().NotBeNull();
-        response!.slug.Should().Be(link.Slug);
-        response.total_clicks.Should().Be(3);
-        response.clicks_per_day.Should().ContainSingle()
-            .Which.count.Should().Be(3);
-        response.top_referrers.Should().HaveCount(2);
-        response.top_referrers[0].referrer.Should().Be("https://twitter.com/");
-        response.top_referrers[0].count.Should().Be(2);
-        response.top_referrers[1].referrer.Should().Be("https://google.com/");
-        response.top_referrers[1].count.Should().Be(1);
-        response.top_user_agents.Should().HaveCount(2);
+        response.Should().BeEquivalentTo(new StatsResponse(
+            slug: link.Slug,
+            total_clicks: 3,
+            clicks_per_day: [new ClicksPerDayResponse(DateOnly.FromDateTime(today), 3)],
+            top_referrers: [
+                new TopReferrerResponse("https://twitter.com/", 2),
+                new TopReferrerResponse("https://google.com/", 1)
+            ],
+            top_user_agents: [
+                new TopUserAgentResponse("Mozilla/5.0", 2),
+                new TopUserAgentResponse("Chrome/120", 1)
+            ]
+        ));
     }
 
     [Test]
@@ -104,12 +106,13 @@ public class GetLinkStatsShould
         httpResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
         var response = await httpResponse.Content.ReadFromJsonAsync<StatsResponse>();
-        response.Should().NotBeNull();
-        response!.slug.Should().Be(link.Slug);
-        response.total_clicks.Should().Be(0);
-        response.clicks_per_day.Should().BeEmpty();
-        response.top_referrers.Should().BeEmpty();
-        response.top_user_agents.Should().BeEmpty();
+        response.Should().BeEquivalentTo(new StatsResponse(
+            slug: link.Slug,
+            total_clicks: 0,
+            clicks_per_day: [],
+            top_referrers: [],
+            top_user_agents: []
+        ));
     }
 
     [Test]
