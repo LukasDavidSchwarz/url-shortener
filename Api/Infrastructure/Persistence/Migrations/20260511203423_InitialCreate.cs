@@ -17,7 +17,7 @@ namespace Infrastructure.Persistence.Migrations
                 {
                     Slug = table.Column<string>(type: "TEXT", nullable: false),
                     Url = table.Column<string>(type: "TEXT", nullable: false),
-                    ExpiresAt = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    ExpiresAt = table.Column<DateTime>(type: "TEXT", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
                     IsDeactivated = table.Column<bool>(type: "INTEGER", nullable: false)
                 },
