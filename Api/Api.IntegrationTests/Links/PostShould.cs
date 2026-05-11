@@ -33,7 +33,7 @@ public class PostShould : DefaultIntegrationFixture
         response.short_url.Should().Be($"{Client.BaseAddress}{response.slug}");
         response.short_url.Should().Match(shortUrl => Uri.IsWellFormedUriString(shortUrl, UriKind.Absolute));
         response.url.Should().Be(request.url);
-        httpResponse.Headers.Location?.ToString().Should().Be($"/{response.slug}");
+        httpResponse.Headers.Location.Should().Be($"/{response.slug}");
     }
 
     [Test]
@@ -60,7 +60,7 @@ public class PostShould : DefaultIntegrationFixture
         response.url.Should().Be(request.url);
         response.expires_at.Should().Be(request.expires_at);
         response.created_at.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(2));
-        httpResponse.Headers.Location?.ToString().Should().Be($"/{request.slug}");
+        httpResponse.Headers.Location.Should().Be($"/{request.slug}");
     }
 
     [Test]
